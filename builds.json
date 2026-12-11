@@ -1,0 +1,1344 @@
+{
+ "patch": "16.23",
+ "fonte": "lolalytics (Ouro) + op.gg (runas/feitiços, Ouro)",
+ "atualizado": "2026-12-08",
+ "notas": "Itens, skills, winrate, tier e matchups: lolalytics.com/pt (Ouro, patch 16.23). Keystone e runas menores: op.gg Ouro 16.23 (runa mais escolhida em cada linha). 'feiticos' = combinação mais escolhida (op.gg); 'feiticos_alt' = alternativa com winrate maior quando existe. Fragmentos de status não confirmados (null). Matchups com amostra mínima de 100 jogos; dicas escritas pelo assistente.",
+ "campeoes": {
+  "Zyra": {
+   "rota": "JG",
+   "winrate": 51.33,
+   "tier": "A-",
+   "jogos": 39208,
+   "feiticos": [
+    "Flash",
+    "Golpear"
+   ],
+   "runas": {
+    "principal": "Dominação",
+    "keystone": "Eletrocutar",
+    "menores": [
+     "Golpe Desleal",
+     "Sexto Sentido",
+     "Caçador de Tesouros"
+    ],
+    "secundaria": "Precisão",
+    "sec": [
+     "Lenda: Aceleração",
+     "Dilacerar"
+    ],
+    "fragmentos": null
+   },
+   "skills": "Q > W > E",
+   "inicial": [
+    "Filhote de Garrabrasa"
+   ],
+   "botas": "Sapatos do Feiticeiro",
+   "core": [
+    "Tormento de Liandry",
+    "Cetro de Cristal de Rylai",
+    "Capuz da Morte de Rabadon"
+   ],
+   "situacionais": [
+    "Ampulheta de Zhonya",
+    "Chama Sombria",
+    "Ladrão de Almas de Mejai"
+   ],
+   "counters": [
+    {
+     "c": "Sion",
+     "wr": 44.48,
+     "jogos": 344,
+     "dica": "Sion invade e aguenta seu dano: evite duelo cedo, farme no lado oposto e peça ajuda do mid se ele invadir."
+    },
+    {
+     "c": "Xin Zhao",
+     "wr": 44.54,
+     "jogos": 595,
+     "dica": "Xin ganha duelos cedo: nunca lute sem plantas no chão; deixe sementes nos seus campos e recue para a rota."
+    },
+    {
+     "c": "Zaahen",
+     "wr": 45.28,
+     "jogos": 212,
+     "dica": "Lutador corpo a corpo: lute só com plantas prontas, mantenha distância com E e compre Zhonya cedo se ele mergulhar."
+    },
+    {
+     "c": "Fizz",
+     "wr": 46.67,
+     "jogos": 135,
+     "dica": "Fizz desvia com E: guarde sua raiz para depois do E dele e rushe Ampulheta de Zhonya contra o burst."
+    },
+    {
+     "c": "Fiddlesticks",
+     "wr": 47.61,
+     "jogos": 376,
+     "dica": "Ponha sentinelas nos arbustos laterais para ver o R dele; ande junto do time e não farme isolada antes de lutas."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Nidalee",
+     "wr": 58.72,
+     "jogos": 327
+    },
+    {
+     "c": "Quinn",
+     "wr": 57.82,
+     "jogos": 211
+    },
+    {
+     "c": "Skarner",
+     "wr": 57.79,
+     "jogos": 154
+    },
+    {
+     "c": "Kindred",
+     "wr": 56.96,
+     "jogos": 560
+    },
+    {
+     "c": "Zed",
+     "wr": 56.58,
+     "jogos": 433
+    }
+   ],
+   "obs": "op.gg indica ordem Q > E > W (79% de escolha); a tabela do lolalytics mostra W antes de E."
+  },
+  "Ahri": {
+   "rota": "MID",
+   "winrate": 50.93,
+   "tier": "S",
+   "jogos": 343179,
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "runas": {
+    "principal": "Dominação",
+    "keystone": "Eletrocutar",
+    "menores": [
+     "Gosto de Sangue",
+     "Lembranças Aterrorizantes",
+     "Caça Suprema"
+    ],
+    "secundaria": "Feitiçaria",
+    "sec": [
+     "Faixa de Fluxo de Mana",
+     "Transcendência"
+    ],
+    "fragmentos": null
+   },
+   "skills": "Q > W > E",
+   "inicial": [
+    "Anel de Doran",
+    "Poção de Vida x2"
+   ],
+   "botas": "Botas Ionianas da Lucidez",
+   "core": [
+    "Malevolência",
+    "Perdição de Lich",
+    "Capuz da Morte de Rabadon"
+   ],
+   "situacionais": [
+    "Ampulheta de Zhonya",
+    "Véu da Banshee",
+    "Ladrão de Almas de Mejai"
+   ],
+   "counters": [
+    {
+     "c": "Gwen",
+     "wr": 44.87,
+     "jogos": 526,
+     "dica": "Não gaste o E quando ela pode entrar na névoa (W); puna com Q quando ela farmar e jogue com o jungle."
+    },
+    {
+     "c": "Jarvan IV",
+     "wr": 46.97,
+     "jogos": 132,
+     "dica": "Guarde o R para escapar do combo E+Q dele e não troque perto de arbusto sem visão."
+    },
+    {
+     "c": "Karthus",
+     "wr": 47.39,
+     "jogos": 287,
+     "dica": "Ele é lento e frágil: fique fora do Q, acerte o E e faça all-in com Incendiar a partir do nível 6."
+    },
+    {
+     "c": "Kalista",
+     "wr": 47.75,
+     "jogos": 111,
+     "dica": "Muita pressão de troca no meio: farme com Q de longe, não troque sem E e espere o ganke do seu jungle."
+    },
+    {
+     "c": "Annie",
+     "wr": 47.76,
+     "jogos": 6499,
+     "dica": "Respeite o stun pronto (passiva cheia): fique fora do alcance e troque logo depois que ela gastar o stun."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Graves",
+     "wr": 64.81,
+     "jogos": 108
+    },
+    {
+     "c": "Lee Sin",
+     "wr": 64.6,
+     "jogos": 161
+    },
+    {
+     "c": "Volibear",
+     "wr": 62.74,
+     "jogos": 263
+    },
+    {
+     "c": "Renekton",
+     "wr": 60.23,
+     "jogos": 171
+    },
+    {
+     "c": "Darius",
+     "wr": 59.13,
+     "jogos": 115
+    }
+   ]
+  },
+  "Garen": {
+   "rota": "TOP",
+   "winrate": 52.19,
+   "tier": "S",
+   "jogos": 280875,
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "runas": {
+    "principal": "Precisão",
+    "keystone": "Conquistador",
+    "menores": [
+     "Triunfo",
+     "Lenda: Aceleração",
+     "Até a Morte"
+    ],
+    "secundaria": "Feitiçaria",
+    "sec": [
+     "Arcanista do Axioma",
+     "Celeridade"
+    ],
+    "fragmentos": null
+   },
+   "skills": "E > Q > W",
+   "inicial": [
+    "Lâmina de Doran",
+    "Poção de Vida"
+   ],
+   "botas": "Grevas do Berserker",
+   "core": [
+    "Quebrapassos",
+    "Lâmina Fantasma de Youmuu",
+    "Dançarina Fantasma"
+   ],
+   "situacionais": [
+    "Gume do Infinito",
+    "Sinal de Sterak",
+    "Couraça do Defunto"
+   ],
+   "counters": [
+    {
+     "c": "Azir",
+     "wr": 43.51,
+     "jogos": 131,
+     "dica": "Use o Q para chegar nele ignorando soldados; compre Passos de Mercúrio e peça ganke, ele é fraco cedo."
+    },
+    {
+     "c": "Annie",
+     "wr": 45.95,
+     "jogos": 148,
+     "dica": "Espere ela gastar o stun; depois entre com Q + E e Incendiar. Passos de Mercúrio ajudam muito."
+    },
+    {
+     "c": "Aurelion Sol",
+     "wr": 46.19,
+     "jogos": 210,
+     "dica": "Pressione antes do nível 6 com Q nas trocas; ele escala muito, então negue farm e chame o jungle."
+    },
+    {
+     "c": "Senna",
+     "wr": 46.67,
+     "jogos": 120,
+     "dica": "Alcance longo: farme sob a torre, chegue pelos arbustos com Q e não persiga se ela tiver W pronto."
+    },
+    {
+     "c": "Kayle",
+     "wr": 47.1,
+     "jogos": 6769,
+     "dica": "Abuse dos níveis 1–5 com trocas curtas de Q+E; depois do 6 ela foge com R, então negue farm e torre cedo."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Karthus",
+     "wr": 69.37,
+     "jogos": 111
+    },
+    {
+     "c": "Shyvana",
+     "wr": 64.54,
+     "jogos": 251
+    },
+    {
+     "c": "Lee Sin",
+     "wr": 64.0,
+     "jogos": 200
+    },
+    {
+     "c": "Ezreal",
+     "wr": 63.51,
+     "jogos": 348
+    },
+    {
+     "c": "Mel",
+     "wr": 63.46,
+     "jogos": 104
+    }
+   ],
+   "obs": "Ordem dos itens do core no lolalytics é ambígua. op.gg (Ouro) mostra como core mais comum Quebrapassos + Dançarina Fantasma + Lembrete Mortal, e Escudo de Doran como início mais escolhido."
+  },
+  "Anivia": {
+   "rota": "MID",
+   "winrate": 49.23,
+   "tier": "B-",
+   "jogos": 45650,
+   "feiticos": [
+    "Flash",
+    "Teleporte"
+   ],
+   "feiticos_alt": [
+    "Flash",
+    "Incendiar"
+   ],
+   "runas": {
+    "principal": "Dominação",
+    "keystone": "Eletrocutar",
+    "menores": [
+     "Golpe Desleal",
+     "Lembranças Aterrorizantes",
+     "Caça Incansável"
+    ],
+    "secundaria": "Precisão",
+    "sec": [
+     "Presença de Espírito",
+     "Golpe de Misericórdia"
+    ],
+    "fragmentos": null
+   },
+   "skills": "E > Q > W",
+   "inicial": [
+    "Anel de Doran",
+    "Poção de Vida x2"
+   ],
+   "botas": "Sapatos do Feiticeiro",
+   "core": [
+    "Bastão das Eras",
+    "Cajado do Arcanjo",
+    "Malevolência"
+   ],
+   "situacionais": [
+    "Ampulheta de Zhonya",
+    "Tormento de Liandry",
+    "Capuz da Morte de Rabadon"
+   ],
+   "counters": [
+    {
+     "c": "Aurelion Sol",
+     "wr": 41.06,
+     "jogos": 526,
+     "dica": "Ele escala mais que você: farme seguro com R, corte o caminho dele com a parede (W) e jogue com o jungle."
+    },
+    {
+     "c": "Naafiri",
+     "wr": 41.69,
+     "jogos": 343,
+     "dica": "Fique atrás das tropas para os cães não te alcançarem e guarde o Q para quando ela pular em você."
+    },
+    {
+     "c": "Lux",
+     "wr": 45.51,
+     "jogos": 1136,
+     "dica": "Esquive do Q dela andando de lado, limpe ondas com R de longe e troque só com o E dela em recarga."
+    },
+    {
+     "c": "Fizz",
+     "wr": 45.55,
+     "jogos": 1383,
+     "dica": "Fizz desvia de tudo com E: segure o Q até ele usar o E e rushe Ampulheta de Zhonya."
+    },
+    {
+     "c": "Brand",
+     "wr": 45.56,
+     "jogos": 270,
+     "dica": "Não fique perto de tropas em chamas; use a parede (W) para bloquear a aproximação e evite trocas longas."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Nasus",
+     "wr": 59.7,
+     "jogos": 134
+    },
+    {
+     "c": "Smolder",
+     "wr": 58.82,
+     "jogos": 119
+    },
+    {
+     "c": "Cassiopeia",
+     "wr": 56.65,
+     "jogos": 346
+    },
+    {
+     "c": "Pantheon",
+     "wr": 54.4,
+     "jogos": 182
+    },
+    {
+     "c": "Sion",
+     "wr": 54.14,
+     "jogos": 133
+    }
+   ],
+   "obs": "Flash + Teleporte é o mais escolhido (77,8%, 49,20% WR no op.gg); Flash + Incendiar tem WR maior (52,28% op.gg / 51,03% lolalytics)."
+  },
+  "Tristana": {
+   "rota": "ADC",
+   "winrate": 49.88,
+   "tier": "B",
+   "jogos": 212017,
+   "feiticos": [
+    "Flash",
+    "Barreira"
+   ],
+   "feiticos_alt": [
+    "Flash",
+    "Purificar"
+   ],
+   "runas": {
+    "principal": "Precisão",
+    "keystone": "Ritmo Fatal",
+    "menores": [
+     "Triunfo",
+     "Lenda: Espontaneidade",
+     "Dilacerar"
+    ],
+    "secundaria": "Inspiração",
+    "sec": [
+     "Calçados Mágicos",
+     "Entrega de Biscoitos"
+    ],
+    "fragmentos": null
+   },
+   "skills": "E > Q > W",
+   "inicial": [
+    "Arco de Doran",
+    "Poção de Vida x2"
+   ],
+   "botas": "Grevas do Berserker",
+   "core": [
+    "Flechatroz de Yun Tal",
+    "Gume do Infinito",
+    "Adaga Oscilante Navori"
+   ],
+   "situacionais": [
+    "Lembranças do Lorde Dominik",
+    "Sedenta por Sangue",
+    "Anjo Guardião"
+   ],
+   "counters": [
+    {
+     "c": "Brand",
+     "wr": 44.06,
+     "jogos": 429,
+     "dica": "Fique atrás das tropas para não pegar a passiva; pule (W) nele só quando o stun (Q) estiver em recarga."
+    },
+    {
+     "c": "Syndra",
+     "wr": 44.44,
+     "jogos": 351,
+     "dica": "Ela pune de longe: farme com calma e só use o W depois que ela gastar o E (empurrão/stun)."
+    },
+    {
+     "c": "Vel'Koz",
+     "wr": 44.87,
+     "jogos": 448,
+     "dica": "Desvie do Q dele andando na diagonal; após o 6, all-in com W+E quando o E dele estiver em recarga."
+    },
+    {
+     "c": "Veigar",
+     "wr": 45.1,
+     "jogos": 1184,
+     "dica": "Nunca pule dentro da jaula (E); espere ele usá-la e só então entre. Chame o jungle, ele é lento."
+    },
+    {
+     "c": "Teemo",
+     "wr": 45.45,
+     "jogos": 352,
+     "dica": "Fuja da cegueira (Q) nas trocas, limpe cogumelos com Sentinela de Controle e use seu alcance maior após o 7."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Cassiopeia",
+     "wr": 58.39,
+     "jogos": 161
+    },
+    {
+     "c": "Akshan",
+     "wr": 56.0,
+     "jogos": 100
+    },
+    {
+     "c": "Kalista",
+     "wr": 54.62,
+     "jogos": 2618
+    },
+    {
+     "c": "Seraphine",
+     "wr": 54.48,
+     "jogos": 268
+    },
+    {
+     "c": "Twisted Fate",
+     "wr": 54.35,
+     "jogos": 184
+    }
+   ],
+   "obs": "Feitiços: Flash + Barreira é o mais escolhido (84,47% no op.gg); lolalytics destaca Purificar + Flash (50,28% WR, só 5.137 jogos). Runas secundárias inferidas das maiores taxas de escolha (op.gg não separa as linhas com clareza)."
+  },
+  "Urgot": {
+   "rota": "TOP",
+   "winrate": 50.88,
+   "tier": "A-",
+   "jogos": 73654,
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "feiticos_alt": [
+    "Flash",
+    "Exaustão"
+   ],
+   "runas": {
+    "principal": "Precisão",
+    "keystone": "Pressione o Ataque",
+    "menores": [
+     "Triunfo",
+     "Lenda: Aceleração",
+     "Até a Morte"
+    ],
+    "secundaria": "Determinação",
+    "sec": [
+     "Osso Revestido",
+     "Crescimento Excessivo"
+    ],
+    "fragmentos": null
+   },
+   "skills": "W > Q > E",
+   "inicial": [
+    "Lâmina de Doran",
+    "Poção de Vida"
+   ],
+   "botas": "Botas da Rapidez",
+   "core": [
+    "Cutelo Negro",
+    "Sinal de Sterak",
+    "Armadura Sangrenta do Suserano"
+   ],
+   "situacionais": [
+    "Couraça do Defunto",
+    "Jak'Sho, o Inconstante",
+    "Rookern Lamúrico"
+   ],
+   "counters": [
+    {
+     "c": "Ryze",
+     "wr": 43.12,
+     "jogos": 109,
+     "dica": "Puxe-o com E quando o W dele estiver em recarga; compre Passos de Mercúrio se o burst pesar."
+    },
+    {
+     "c": "Sion",
+     "wr": 44.62,
+     "jogos": 1282,
+     "dica": "Desvie do Q carregado, não troque perto da torre dele e rushe Cutelo Negro para tirar armadura."
+    },
+    {
+     "c": "Zed",
+     "wr": 45.28,
+     "jogos": 159,
+     "dica": "Compre Botas Galvanizadas de Aço e guarde o E para quando ele aparecer com W ou R."
+    },
+    {
+     "c": "Dr. Mundo",
+     "wr": 45.54,
+     "jogos": 1816,
+     "dica": "Ele se cura muito: compre item de corte de cura cedo e troque forte nos primeiros níveis, antes dele escalar."
+    },
+    {
+     "c": "Poppy",
+     "wr": 46.28,
+     "jogos": 242,
+     "dica": "Não use o E com o W dela ativo (ela bloqueia o avanço) e fique longe de paredes."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Master Yi",
+     "wr": 64.71,
+     "jogos": 204
+    },
+    {
+     "c": "Sylas",
+     "wr": 63.19,
+     "jogos": 182
+    },
+    {
+     "c": "Shaco",
+     "wr": 62.0,
+     "jogos": 100
+    },
+    {
+     "c": "Varus",
+     "wr": 60.0,
+     "jogos": 195
+    },
+    {
+     "c": "Anivia",
+     "wr": 57.55,
+     "jogos": 106
+    }
+   ],
+   "obs": "op.gg indica ordem W > E > Q; lolalytics mostra W > Q > E. Botas: lolalytics destaca Botas da Rapidez (56,49% WR, 3.420 jogos)."
+  },
+  "Thresh": {
+   "rota": "SUP",
+   "winrate": 49.82,
+   "tier": "A-",
+   "jogos": 324864,
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "feiticos_alt": [
+    "Flash",
+    "Exaustão"
+   ],
+   "runas": {
+    "principal": "Determinação",
+    "keystone": "Pós-Choque",
+    "menores": [
+     "Fonte da Vida",
+     "Osso Revestido",
+     "Inabalável"
+    ],
+    "secundaria": "Inspiração",
+    "sec": [
+     "Entrega de Biscoitos",
+     "Perspicácia Cósmica"
+    ],
+    "fragmentos": null
+   },
+   "skills": "Q > E > W",
+   "inicial": [
+    "Atlas Mundial",
+    "Poção de Vida x2"
+   ],
+   "botas": "Botas da Rapidez",
+   "core": [
+    "Trenó do Solstício",
+    "Medalhão dos Solari de Ferro",
+    "Juramento do Cavaleiro"
+   ],
+   "situacionais": [
+    "Coração Congelado",
+    "Convergência de Zeke",
+    "Bandocanos"
+   ],
+   "counters": [
+    {
+     "c": "Taric",
+     "wr": 46.34,
+     "jogos": 2292,
+     "dica": "Não engaje com o stun dele pronto; jogue o gancho no ADC quando Taric estiver longe."
+    },
+    {
+     "c": "Heimerdinger",
+     "wr": 46.41,
+     "jogos": 515,
+     "dica": "Não lute dentro das torretas; puxe o Heimer quando ele sair do meio delas e chame o jungle."
+    },
+    {
+     "c": "Renata Glasc",
+     "wr": 46.68,
+     "jogos": 2258,
+     "dica": "Não engaje com o W dela pronto (revive); use a lanterna para salvar seu ADC do R dela."
+    },
+    {
+     "c": "Sion",
+     "wr": 46.82,
+     "jogos": 598,
+     "dica": "Interrompa o Q carregado dele com o E (Açoitar) e evite engajar quando o R dele estiver disponível."
+    },
+    {
+     "c": "Hwei",
+     "wr": 47.07,
+     "jogos": 1041,
+     "dica": "Ele pune de longe: chegue pelos arbustos e jogue o gancho só quando o controle dele estiver em recarga."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Yone",
+     "wr": 66.03,
+     "jogos": 156
+    },
+    {
+     "c": "Darius",
+     "wr": 65.79,
+     "jogos": 190
+    },
+    {
+     "c": "Caitlyn",
+     "wr": 65.38,
+     "jogos": 130
+    },
+    {
+     "c": "Volibear",
+     "wr": 65.29,
+     "jogos": 121
+    },
+    {
+     "c": "Rengar",
+     "wr": 64.52,
+     "jogos": 155
+    }
+   ],
+   "obs": "lolalytics destaca Flash + Curar; op.gg (Ouro) mostra Flash + Incendiar como o mais escolhido (65,93%)."
+  },
+  "Braum": {
+   "rota": "SUP",
+   "winrate": 51.25,
+   "tier": "A",
+   "jogos": 112508,
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "feiticos_alt": [
+    "Flash",
+    "Exaustão"
+   ],
+   "runas": {
+    "principal": "Determinação",
+    "keystone": "Guardião",
+    "menores": [
+     "Fonte da Vida",
+     "Osso Revestido",
+     "Inabalável"
+    ],
+    "secundaria": "Inspiração",
+    "sec": [
+     "Entrega de Biscoitos",
+     "Perspicácia Cósmica"
+    ],
+    "fragmentos": null
+   },
+   "skills": "Q > E > W",
+   "inicial": [
+    "Atlas Mundial",
+    "Poção de Vida x2"
+   ],
+   "botas": "Passos de Mercúrio",
+   "core": [
+    "Trenó do Solstício",
+    "Medalhão dos Solari de Ferro",
+    "Juramento do Cavaleiro"
+   ],
+   "situacionais": [
+    "Bandocanos",
+    "Rookern Lamúrico",
+    "Armadura de Espinhos"
+   ],
+   "counters": [
+    {
+     "c": "Taric",
+     "wr": 44.41,
+     "jogos": 858,
+     "dica": "Não troque com o stun dele pronto; acerte o Q no ADC quando Taric estiver fora de alcance."
+    },
+    {
+     "c": "Zilean",
+     "wr": 46.81,
+     "jogos": 1036,
+     "dica": "Ele revive o ADC (R): force o R dele primeiro e só depois finalize; acerte Q para aplicar a passiva."
+    },
+    {
+     "c": "Renata Glasc",
+     "wr": 46.84,
+     "jogos": 743,
+     "dica": "Guarde o E (escudo) para o R dela e não lute quando o W dela estiver pronto."
+    },
+    {
+     "c": "Senna",
+     "wr": 46.94,
+     "jogos": 3051,
+     "dica": "Fique na frente do ADC bloqueando o Q dela com E e force trocas nível 2–3, quando ela ainda é fraca."
+    },
+    {
+     "c": "Soraka",
+     "wr": 47.04,
+     "jogos": 1790,
+     "dica": "Jogue agressivo cedo com Q + passiva e peça ao ADC corte de cura cedo; não deixe ela curar de graça."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Lee Sin",
+     "wr": 67.95,
+     "jogos": 156
+    },
+    {
+     "c": "Twitch",
+     "wr": 63.54,
+     "jogos": 277
+    },
+    {
+     "c": "Ezreal",
+     "wr": 63.36,
+     "jogos": 292
+    },
+    {
+     "c": "Miss Fortune",
+     "wr": 62.9,
+     "jogos": 434
+    },
+    {
+     "c": "Camille",
+     "wr": 60.64,
+     "jogos": 404
+    }
+   ],
+   "obs": "Flash + Incendiar é o mais escolhido (42,87% op.gg); Flash + Exaustão tem WR maior (52,30%); lolalytics destaca Flash + Curar (53,06%, 29.950 jogos). Botas (Passos de Mercúrio) inferidas pela posição no build do lolalytics."
+  },
+  "Malphite": {
+   "rota": "TOP",
+   "winrate": 51.65,
+   "tier": "A+",
+   "jogos": 232661,
+   "feiticos": [
+    "Flash",
+    "Teleporte"
+   ],
+   "feiticos_alt": [
+    "Flash",
+    "Incendiar"
+   ],
+   "runas": {
+    "principal": "Feitiçaria",
+    "keystone": "Cometa Arcano",
+    "menores": [
+     "Faixa de Fluxo de Mana",
+     "Transcendência",
+     "Chamuscar"
+    ],
+    "secundaria": "Determinação",
+    "sec": [
+     "Ventos Revigorantes",
+     "Crescimento Excessivo"
+    ],
+    "fragmentos": null
+   },
+   "skills": "Q > W > E",
+   "inicial": [
+    "Elmo de Doran",
+    "Poção de Vida"
+   ],
+   "botas": "Botas Galvanizadas de Aço",
+   "core": [
+    "Égide de Fogo Solar",
+    "Armadura de Espinhos",
+    "Jak'Sho, o Inconstante"
+   ],
+   "situacionais": [
+    "Presságio de Randuin",
+    "Rookern Lamúrico",
+    "Coração Congelado"
+   ],
+   "counters": [
+    {
+     "c": "Aurelion Sol",
+     "wr": 38.05,
+     "jogos": 205,
+     "dica": "Rushe Passos de Mercúrio, farme com Q de longe e chame o jungle cedo: ele escala muito mais."
+    },
+    {
+     "c": "Annie",
+     "wr": 42.5,
+     "jogos": 120,
+     "dica": "Dano mágico ignora sua armadura: compre Passos de Mercúrio e só engaje com R depois que ela gastar o stun."
+    },
+    {
+     "c": "Galio",
+     "wr": 42.93,
+     "jogos": 403,
+     "dica": "Ele é tanque mágico: não force trocas, farme com Q e use o R para ajudar o time nas lutas."
+    },
+    {
+     "c": "Anivia",
+     "wr": 43.41,
+     "jogos": 364,
+     "dica": "Guarde o R para depois da parede (W) dela, compre Passos de Mercúrio e force quando o ovo estiver em recarga."
+    },
+    {
+     "c": "Mordekaiser",
+     "wr": 44.06,
+     "jogos": 9600,
+     "dica": "Desvie do Q, evite trocas longas e compre Passos de Mercúrio; não deixe ele te pegar no R com vida baixa."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Tristana",
+     "wr": 70.9,
+     "jogos": 244
+    },
+    {
+     "c": "Lucian",
+     "wr": 70.35,
+     "jogos": 172
+    },
+    {
+     "c": "Draven",
+     "wr": 66.93,
+     "jogos": 127
+    },
+    {
+     "c": "Ashe",
+     "wr": 62.83,
+     "jogos": 304
+    },
+    {
+     "c": "Kalista",
+     "wr": 62.67,
+     "jogos": 450
+    }
+   ],
+   "obs": "Flash + Teleporte é o mais escolhido (72,29% op.gg); Flash + Incendiar tem WR maior (52,26% op.gg / 52,18% lolalytics). op.gg indica skills Q > E > W. Ordem dos 2 primeiros itens no lolalytics é ambígua."
+  },
+  "Nautilus": {
+   "rota": "SUP",
+   "winrate": 49.44,
+   "tier": "B",
+   "jogos": 336521,
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "feiticos_alt": [
+    "Flash",
+    "Exaustão"
+   ],
+   "runas": {
+    "principal": "Determinação",
+    "keystone": "Pós-Choque",
+    "menores": [
+     "Golpe de Escudo",
+     "Osso Revestido",
+     "Inabalável"
+    ],
+    "secundaria": "Inspiração",
+    "sec": [
+     "Entrega de Biscoitos",
+     "Perspicácia Cósmica"
+    ],
+    "fragmentos": null
+   },
+   "skills": "Q > W > E",
+   "inicial": [
+    "Atlas Mundial",
+    "Poção de Vida x2"
+   ],
+   "botas": "Passos de Mercúrio",
+   "core": [
+    "Trenó do Solstício",
+    "Medalhão dos Solari de Ferro",
+    "Juramento do Cavaleiro"
+   ],
+   "situacionais": [
+    "Bandocanos",
+    "Rookern Lamúrico",
+    "Coração Congelado"
+   ],
+   "counters": [
+    {
+     "c": "Taric",
+     "wr": 42.72,
+     "jogos": 2727,
+     "dica": "Não engaje com o stun dele pronto; jogue o gancho no ADC quando Taric estiver longe."
+    },
+    {
+     "c": "Braum",
+     "wr": 44.92,
+     "jogos": 9096,
+     "dica": "O E dele bloqueia seu gancho: espere ele gastar o escudo ou jogue o gancho pelo lado, nunca em linha reta."
+    },
+    {
+     "c": "Renata Glasc",
+     "wr": 45.32,
+     "jogos": 2359,
+     "dica": "Não engaje com o W dela pronto (revive); entre só depois que ela gastar o R."
+    },
+    {
+     "c": "Leona",
+     "wr": 45.32,
+     "jogos": 20161,
+     "dica": "Lute o nível 2 com o ADC; use o W (escudo) logo que ela der o E em você e troque com sua passiva."
+    },
+    {
+     "c": "Taliyah",
+     "wr": 45.34,
+     "jogos": 322,
+     "dica": "Ela foge com as pedras (E): use arbustos para chegar perto e engaje com R depois que ela gastar o E."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Mordekaiser",
+     "wr": 67.76,
+     "jogos": 152
+    },
+    {
+     "c": "Caitlyn",
+     "wr": 67.11,
+     "jogos": 152
+    },
+    {
+     "c": "Garen",
+     "wr": 66.07,
+     "jogos": 112
+    },
+    {
+     "c": "Kai'Sa",
+     "wr": 63.41,
+     "jogos": 164
+    },
+    {
+     "c": "Dr. Mundo",
+     "wr": 62.0,
+     "jogos": 150
+    }
+   ],
+   "obs": "lolalytics destaca Flash + Curar (50,49%, 37.040 jogos); op.gg mostra Flash + Incendiar como o mais escolhido (68,05%)."
+  },
+  "Shyvana": {
+   "rota": "JG",
+   "winrate": 53.04,
+   "tier": "A-",
+   "jogos": 148811,
+   "feiticos": [
+    "Flash",
+    "Golpear"
+   ],
+   "runas": {
+    "principal": "Precisão",
+    "keystone": "Pressione o Ataque",
+    "menores": [
+     "Triunfo",
+     "Lenda: Aceleração",
+     "Até a Morte"
+    ],
+    "secundaria": "Inspiração",
+    "sec": [
+     "Calçados Mágicos",
+     "Perspicácia Cósmica"
+    ],
+    "fragmentos": null
+   },
+   "skills": "Q > W > E",
+   "inicial": [
+    "Cria de Andabrisas"
+   ],
+   "botas": "Botas Galvanizadas de Aço",
+   "core": [
+    "Força da Trindade",
+    "Lança de Shojin",
+    "Dança da Morte"
+   ],
+   "situacionais": [
+    "Sinal de Sterak",
+    "Jak'Sho, o Inconstante",
+    "Anjo Guardião"
+   ],
+   "counters": [
+    {
+     "c": "Sion",
+     "wr": 46.14,
+     "jogos": 1569,
+     "dica": "Sion aguenta seu dano e te prende: não duele cedo, farme rápido e lute só com R pronto e aliados por perto."
+    },
+    {
+     "c": "Sylas",
+     "wr": 47.15,
+     "jogos": 4995,
+     "dica": "Sylas rouba seu R e se cura no duelo: evite lutas longas cedo e lute depois que ele gastar o W."
+    },
+    {
+     "c": "Udyr",
+     "wr": 49.16,
+     "jogos": 1493,
+     "dica": "Udyr ganha o duelo nos primeiros níveis: não invada, faça clear completo e jogue para lutas em equipe com R."
+    },
+    {
+     "c": "Bel'Veth",
+     "wr": 49.23,
+     "jogos": 2222,
+     "dica": "Bel'Veth escala com velocidade de ataque: pressione cedo com gank, roube arautos e não deixe ela pegar objetivos sozinha."
+    },
+    {
+     "c": "Cho'Gath",
+     "wr": 49.53,
+     "jogos": 4700,
+     "dica": "Cho'Gath tem execute no R e silêncio: não brigue em smite fight com ele; lute com vida cheia e desvie do Q."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Twitch",
+     "wr": 64.55,
+     "jogos": 268
+    },
+    {
+     "c": "Garen",
+     "wr": 62.34,
+     "jogos": 154
+    },
+    {
+     "c": "Locke",
+     "wr": 60.87,
+     "jogos": 414
+    },
+    {
+     "c": "Nasus",
+     "wr": 58.8,
+     "jogos": 250
+    },
+    {
+     "c": "Qiyana",
+     "wr": 58.72,
+     "jogos": 2069
+    }
+   ],
+   "obs": "Botas não listadas no lolalytics; Botas Galvanizadas de Aço vêm do op.gg (48,48% de escolha). Início mais escolhido no op.gg: Filhote de Garrabrasa + Poção de Vida (38,12%)."
+  },
+  "Vi": {
+   "rota": "JG",
+   "winrate": 49.59,
+   "tier": "C",
+   "jogos": 179248,
+   "feiticos": [
+    "Flash",
+    "Golpear"
+   ],
+   "runas": {
+    "principal": "Precisão",
+    "keystone": "Conquistador",
+    "menores": [
+     "Triunfo",
+     "Lenda: Aceleração",
+     "Golpe de Misericórdia"
+    ],
+    "secundaria": "Inspiração",
+    "sec": [
+     "Calçados Mágicos",
+     "Perspicácia Cósmica"
+    ],
+    "fragmentos": null
+   },
+   "skills": "Q > E > W",
+   "inicial": [
+    "Broto de Esmagamusgo"
+   ],
+   "botas": "Botas Galvanizadas de Aço",
+   "core": [
+    "Força da Trindade",
+    "Cutelo Negro",
+    "Dança da Morte"
+   ],
+   "situacionais": [
+    "Anjo Guardião",
+    "Sinal de Sterak",
+    "Arco-escudo Imortal"
+   ],
+   "counters": [
+    {
+     "c": "Riven",
+     "wr": 41.13,
+     "jogos": 141,
+     "dica": "Riven tem muita mobilidade e escudo: guarde o R para depois do E dela e não duele sem aliado."
+    },
+    {
+     "c": "Mordekaiser",
+     "wr": 42.38,
+     "jogos": 453,
+     "dica": "O R do Mordekaiser te isola: nunca entre sozinha nele; compre Cutelo cedo e lute só com o time junto."
+    },
+    {
+     "c": "Sion",
+     "wr": 43.25,
+     "jogos": 1260,
+     "dica": "Sion absorve seu burst: use o Q para interromper o Q dele e foque o carry inimigo, não o Sion."
+    },
+    {
+     "c": "Dr. Mundo",
+     "wr": 44.14,
+     "jogos": 904,
+     "dica": "Mundo regenera muito: evite duelos longos, ganke rotas cedo e use seu R nos carries em vez dele."
+    },
+    {
+     "c": "Maokai",
+     "wr": 45.29,
+     "jogos": 541,
+     "dica": "Maokai tem controle e mudas nos arbustos: cuidado ao entrar em arbustos e ganke rotas onde ele não está."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Twitch",
+     "wr": 59.57,
+     "jogos": 376
+    },
+    {
+     "c": "Vayne",
+     "wr": 58.02,
+     "jogos": 131
+    },
+    {
+     "c": "Nasus",
+     "wr": 57.46,
+     "jogos": 268
+    },
+    {
+     "c": "Locke",
+     "wr": 56.25,
+     "jogos": 672
+    },
+    {
+     "c": "Qiyana",
+     "wr": 55.1,
+     "jogos": 2811
+    }
+   ],
+   "obs": "lolalytics mostra Botas Galvanizadas de Aço logo após Cutelo Negro; Dança da Morte é o 4º item mais jogado no lolalytics e o 3º do core no op.gg. Início mais escolhido no op.gg: Cria de Andabrisas + Poção de Vida (32,98%)."
+  },
+  "Jarvan IV": {
+   "rota": "JG",
+   "winrate": 49.9,
+   "tier": "A-",
+   "jogos": 179555,
+   "feiticos": [
+    "Flash",
+    "Golpear"
+   ],
+   "runas": {
+    "principal": "Precisão",
+    "keystone": "Conquistador",
+    "menores": [
+     "Triunfo",
+     "Lenda: Espontaneidade",
+     "Golpe de Misericórdia"
+    ],
+    "secundaria": "Inspiração",
+    "sec": [
+     "Perspicácia Cósmica",
+     "Calçados Mágicos"
+    ],
+    "fragmentos": null
+   },
+   "skills": "Q > E > W",
+   "inicial": [
+    "Broto de Esmagamusgo"
+   ],
+   "botas": "Botas Galvanizadas de Aço",
+   "core": [
+    "Hidra Profana",
+    "Cicloespada Voltaica",
+    "Quebra-Bastião"
+   ],
+   "situacionais": [
+    "Anjo Guardião",
+    "Dança da Morte",
+    "Limiar da Noite"
+   ],
+   "counters": [
+    {
+     "c": "Sion",
+     "wr": 44.4,
+     "jogos": 1277,
+     "dica": "Sion aguenta seu combo: não gaste E+Q nele; use o R para prender o carry inimigo nas lutas."
+    },
+    {
+     "c": "Briar",
+     "wr": 46.18,
+     "jogos": 4751,
+     "dica": "Briar ganha duelos longos: lute curto, recue com E+Q e puna quando ela usar o W sem alvo."
+    },
+    {
+     "c": "Zaahen",
+     "wr": 46.36,
+     "jogos": 1141,
+     "dica": "Zaahen vence trocas longas: ganke cedo, evite duelo 1x1 e use o R só com aliados perto."
+    },
+    {
+     "c": "Shyvana",
+     "wr": 46.68,
+     "jogos": 4081,
+     "dica": "Shyvana farma mais rápido e escala: invada cedo com o time e tome dragões antes dela pegar o R."
+    },
+    {
+     "c": "Bel'Veth",
+     "wr": 47.0,
+     "jogos": 1866,
+     "dica": "Bel'Veth escala muito: pressione cedo com ganks, invada a selva dela e não deixe arautos livres."
+    }
+   ],
+   "faceis": [
+    {
+     "c": "Garen",
+     "wr": 60.67,
+     "jogos": 178
+    },
+    {
+     "c": "Riven",
+     "wr": 60.16,
+     "jogos": 128
+    },
+    {
+     "c": "Twitch",
+     "wr": 58.94,
+     "jogos": 341
+    },
+    {
+     "c": "Nautilus",
+     "wr": 56.82,
+     "jogos": 132
+    },
+    {
+     "c": "Nasus",
+     "wr": 55.93,
+     "jogos": 270
+    }
+   ],
+   "obs": "Botas não listadas no lolalytics; Botas Galvanizadas de Aço vêm do op.gg (57,19% de escolha). Início mais escolhido no op.gg: Filhote de Garrabrasa + Poção de Vida (49,34%). lolalytics e op.gg: E no nível 1 e Q no nível 2."
+  }
+ }
+}
