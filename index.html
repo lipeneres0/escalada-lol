@@ -215,7 +215,7 @@ h2{position:relative;padding-bottom:10px}h2::after{content:"";position:absolute;
   <div class="sh"><div><h2>Hoje</h2><p id="hojeS"></p></div></div>
   <div class="hoje" id="hoje"></div>
   <div class="card plc" id="placar"></div>
-  <details class="mgD hjD fbD" id="fbD"><summary>📝 Feedback das partidas <span class="mute" id="fbS"></span></summary><div class="dm" id="fbHoje"></div></details>
+  <details class="mgD hjD fbD" id="fbD"><summary>📝 Feedback das partidas <span class="mute" id="fbS"></span></summary><div class="dm" id="fbHoje"></div><div class="dm" id="fbPinBox"></div></details>
   <details class="mgD hjD"><summary>Meta de hoje em detalhe <span class="mute">· tabela dos 55% e regra para continuar</span></summary><div class="dm" id="agMeta"></div></details>
 </div></section>
 
@@ -334,9 +334,10 @@ body.lite section.adv,body.lite .snav a.adv{display:none}#liteB{margin-left:auto
 .bjt{margin-left:auto;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px}.bjt.on{color:var(--gold2);border-color:var(--gold3);background:rgba(200,170,110,.08)}
 .bh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.bh input{background:#0c1729;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:600 14px inherit;color-scheme:dark}
 .bx{background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer}
-.brow{display:grid;grid-template-columns:4.4em auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px;border-top:1px solid var(--line);padding:8px 0 2px}.brow.off .bnm,.brow.off .bgoal{color:var(--mute)}
+.brow{display:grid;grid-template-columns:4.4em auto minmax(0,1fr);grid-template-areas:'nm ctl fg' 'nm goal goal';gap:6px 10px;align-items:center;font-size:14px;border-top:1px solid var(--line);padding:8px 0 2px}.brow.off .bnm,.brow.off .bgoal{color:var(--mute)}
 .bnm{font-weight:700;color:var(--ink)}.stp{display:inline-flex;align-items:center;border:1px solid var(--gold3);border-radius:8px;overflow:hidden}.stp button{width:32px;height:32px;border:0;background:#0c1729;color:var(--gold2);font:700 18px inherit;cursor:pointer}.stp button:active{background:#13233c}.stp b{min-width:28px;text-align:center;color:var(--gold2)}
-.bgoal{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--gold);line-height:1.2;min-width:0}.bgoal b{font-weight:700;white-space:nowrap}.bgoal .bres{align-self:flex-start}.bn{font-size:13px;color:var(--mute)}.bres{font-size:12px;font-weight:700;color:var(--ink)}.bres.ok{color:#3ee0a6}.bres.no{color:#f0896a}
+.brow>.bnm{grid-area:nm}.brow>:nth-child(2){grid-area:ctl}.brow>.bgoal{grid-area:goal}.brow>.bf{grid-area:fg;justify-self:end}
+.bgoal{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--gold);line-height:1.2;min-width:0}.bgoal b{font-weight:700;white-space:nowrap}.bgoal .bres{align-self:flex-start}.bn{font-size:13px;color:var(--mute)}.bres{font-size:12px;font-weight:700;color:var(--ink)}.bres.ok{color:#3ee0a6}.bres.no{color:#f0896a}
 .bf{background:none;border:1px solid var(--line);color:var(--mute);font-size:12px;border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}.bf:hover{color:var(--gold2);border-color:var(--gold3)}
 
 .hjK{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}.hjK span{border-radius:999px;padding:2px 8px;border:1px solid var(--line)}.hjK .kb{color:#f0896a;border-color:rgba(224,83,61,.5);background:var(--lossbg)}.hjK .kg{color:#3ee0a6;border-color:rgba(62,224,166,.4)}.hjK i{font-style:normal;margin-left:3px}.hjK i.up{color:#3ee0a6}.hjK i.dn{color:#f0896a}
@@ -747,6 +748,9 @@ i.xU{color:#0ac8b9}i.xD{color:#e0533d}i.xE{color:#8b98a9}
 .fbR.cb{--c:#c8aa6e;color:#e8dcc0}.fbR b{color:var(--c)}.fbO{margin-top:4px;font-size:12px;color:#8b98a9}.fbO summary{cursor:pointer}.fbRs{margin-top:4px;font-size:12.5px;color:#a9b4c2;font-style:italic}
 .fbCb textarea{width:100%;min-height:70px;margin-top:6px;background:#050b14;color:#f0e6d2;border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;font-size:15px;box-sizing:border-box}
 .fbCb .fbc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.fbCb .fbc button{background:#0c1626;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.fbP{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}.fbP label{font-size:13px;color:var(--mute)}.fbP input,.fbPr input{width:5.2em;background:#050b14;color:var(--gold2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:16px;letter-spacing:.3em;text-align:center}
+.fbPin{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.6}.fbPin .fbk{margin:0 6px 0 0}.fbPf{margin-top:6px}.fbPin .fbc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.fbPin .fbc button{background:#0c1626;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}.fbPin .fbc button[aria-pressed=true]{color:#050b14;background:var(--cy);border-color:var(--cy)}
+.fbPr{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.fbPr label{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:12px}.fbPr .btn{margin:0}.fbPm{color:var(--cy)}
 .fbCb .fbc button[aria-pressed=true]{color:#050b14;background:#c8aa6e;border-color:#c8aa6e}.fbCb .fba{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.fbCb .btn{margin:0}
 @media(max-width:520px){.rpB{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rpFb{margin-top:8px;font-size:12px;line-height:1.4;color:#c8d3e0}.rpFb b{color:#f0e6d2}
@@ -766,7 +770,9 @@ const ref=(col,id)=>({
   set:async v=>{const r=await fetch(U+'?on_conflict=collection,id',{method:'POST',headers:Object.assign({Prefer:'resolution=merge-duplicates,return=minimal'},H),body:JSON.stringify({collection:col,id:id,data:v})});if(!r.ok)throw new Error('banco '+r.status);kick(col)},
   delete:async()=>{const r=await fetch(U+'?collection=eq.'+enc(col)+'&id=eq.'+enc(id),{method:'DELETE',headers:H});if(!r.ok)throw new Error('banco '+r.status);kick(col)},
   onSnapshot:(cb,err)=>sub(col,id,cb,err)});
-const DB={collection:col=>({doc:id=>ref(col,id),onSnapshot:(cb,err)=>sub(col,null,cb,err)}),doc:p=>{const a=String(p).split('/');return ref(a[0],a[1])}};
+const RPC=U.replace(/docs$/,'rpc/');
+const DB={collection:col=>({doc:id=>ref(col,id),onSnapshot:(cb,err)=>sub(col,null,cb,err)}),doc:p=>{const a=String(p).split('/');return ref(a[0],a[1])},
+  rpc:async(fn,args)=>{const r=await fetch(RPC+fn,{method:'POST',headers:H,body:JSON.stringify(args||{})});if(!r.ok)throw new Error('banco '+r.status);const j=await r.json();if(fn.indexOf('fb_')===0&&j&&j.ok)kick('feedback');return j}};
 window.claude={use:async n=>n==='db'?DB:null};
 })();
 </script>
@@ -1454,7 +1460,31 @@ function pStats(L){const n=L.length,sum=f=>L.reduce((s,p)=>s+(f(p)||0),0),Lm=L.f
 
 /* ---------- feedback das partidas ---------- */
 const FBQ=['Neres','Romero','Pinha','Canon'],FBT=['Rota','Selva','Objetivos','Lutas','Draft','Visão','Mental'],FBCOL={Neres:'#0ac8b9',Romero:'#c8aa6e',Pinha:'#b48cff',Canon:'#5383e8'};
-const FB={map:{},rep:{},db:null,mode:'carregando',exp:{},edit:null,redit:null,rq:'',tags:[],sobre:[]};
+const FB={map:{},rep:{},db:null,mode:'carregando',exp:{},edit:null,redit:null,rq:'',tags:[],sobre:[],pins:{},pq:'',popen:false,pmsg:''};
+const FBPIN=()=>{try{return JSON.parse(localStorage.getItem('escalada_pin')||'{}')||{}}catch(e){return {}}};
+const pinSet=(q,v)=>{try{const o=FBPIN();if(v)o[q]=v;else delete o[q];localStorage.setItem('escalada_pin',JSON.stringify(o))}catch(e){}};
+const fbRpc=()=>FB.mode==='db'&&FB.db&&typeof FB.db.rpc==='function';
+const pinLab=q=>!q?'PIN (escolha quem responde)':FB.pins[q]===false?'Crie o PIN de '+q+' (4 números)':'PIN de '+q;
+function pinField(q){if(!fbRpc())return '';return '<div class="fbP"><label id="fbPinL" for="fbPin">'+esc(pinLab(q))+'</label><input id="fbPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" value="'+esc(q&&FBPIN()[q]||'')+'"></div>'}
+const PINERR=e=>{e=String(e||'');return e==='formato'?'O PIN tem 4 números.':e==='bloqueado'?'Muitas tentativas erradas: bloqueado por 15 minutos.':e.startsWith('errado')?'PIN errado. Restam '+e.split(':')[1]+' tentativas antes de bloquear por 15 minutos.':'Não deu para salvar agora. Tente de novo.'};
+const pinOk=v=>/^[0-9]{4}$/.test(v||'');
+async function fbPinLoad(){if(!fbRpc())return;try{FB.pins=(await FB.db.rpc('pin_status',{}))||{};fbPinPaint()}catch(e){}}
+function fbPinPaint(){const el=$('fbPinBox');if(!el)return;if(!fbRpc()){el.innerHTML='';return}if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const st=FBQ.map(n=>esc(n)+(FB.pins[n]?' ✓':' · sem PIN')).join(' &nbsp; ');
+  let h='<div class="fbPin"><button type="button" class="fbk" data-pin="t" aria-expanded="'+FB.popen+'">🔒 PIN dos jogadores</button> <span class="mute">'+st+'</span>';
+  if(FB.popen)h+='<div class="fbPf"><div class="fbl">De quem?</div><div class="fbc">'+FBQ.map(n=>'<button type="button" data-pq="'+n+'" aria-pressed="'+(FB.pq===n)+'">'+n+'</button>').join('')+'</div>'
+    +'<div class="fbPr"><label>PIN atual<input id="pinA" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label><label>PIN novo<input id="pinN" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label><button class="btn pri" type="button" data-pin="s">Trocar</button></div>'
+    +'<div class="mute fbm">Cada um só salva, edita e apaga o próprio feedback com o próprio PIN. O primeiro feedback cria o PIN. Esqueceu? Peça ao Neres para zerar: o próximo feedback cria um novo.</div></div>';
+  el.innerHTML=h+(FB.pmsg?'<div class="fbm fbPm">'+esc(FB.pmsg)+'</div>':'')+'</div>'}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pin],[data-pq]');if(!b||!b.closest('#fbPinBox'))return;
+  if(b.dataset.pq){FB.pq=b.dataset.pq;b.parentNode.querySelectorAll('[data-pq]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(b.dataset.pin==='t'){FB.popen=!FB.popen;FB.pmsg='';fbPinPaint();return}
+  if(b.dataset.pin==='s'){const a=$('pinA').value.trim(),n=$('pinN').value.trim();
+    if(!FB.pq){FB.pmsg='Escolha de quem é o PIN.'}else if(!pinOk(n)||(FB.pins[FB.pq]&&!pinOk(a))){FB.pmsg='Cada PIN tem 4 números.'}
+    else{FB.pmsg='Trocando…';if(document.activeElement)document.activeElement.blur();fbPinPaint();
+      try{const r=await FB.db.rpc('pin_trocar',{p_quem:FB.pq,p_atual:FB.pins[FB.pq]?a:n,p_novo:n});
+        if(r&&r.ok){pinSet(FB.pq,n);FB.pins[FB.pq]=true;FB.pmsg='PIN de '+FB.pq+' trocado.';FB.popen=false}else{if(String(r&&r.erro).startsWith('errado'))pinSet(FB.pq,'');FB.pmsg=PINERR(r&&r.erro)}}catch(_){FB.pmsg='Não deu para trocar agora. Tente de novo.'}}
+    if(document.activeElement)document.activeElement.blur();fbPinPaint()}});
 const gk=p=>p.data+'T'+p.hora,fbId=(g,q)=>g.replace(/[^0-9T]/g,'')+'_'+q;
 function fbLocal(){try{return JSON.parse(localStorage.getItem('escalada_fb')||'{}')||{}}catch(e){return {}}}
 function CER(){let c=D.cerebro||{};try{if(typeof LOC!=='undefined'&&LOC&&LOC.cerebro)c=Object.assign({},c,LOC.cerebro)}catch(e){}return c}
@@ -1464,7 +1494,7 @@ async function fbInit(){
   const use=window.claude&&window.claude.use;if(!use){local();return}
   let done=false;const tm=setTimeout(()=>{if(!done){done=true;local()}},10000);
   try{const db=await window.claude.use('db');if(!db){clearTimeout(tm);if(!done){done=true;local()}return}
-    FB.db=db;db.collection('feedback').onSnapshot(sn=>{if(!done){done=true;clearTimeout(tm)}FB.mode='db';
+    FB.db=db;db.collection('feedback').onSnapshot(sn=>{if(!done){done=true;clearTimeout(tm);FB.mode='db';fbPinLoad()}FB.mode='db';
       const loc=Object.values(fbLocal()),got=sn.docs.map(d=>d.data()),kf=x=>x.g+'|'+x.quem+'|'+(x.tipo==='replica'?x.ts:''),k=new Set(got.map(kf));
       fbIndex(got.concat(loc.filter(x=>!k.has(kf(x)))));fbPaint()},e=>{clearTimeout(tm);if(!done){done=true;local()}});
   }catch(e){clearTimeout(tm);if(!done){done=true;local()}}
@@ -1479,7 +1509,7 @@ function fbBox(g){const L=FB.map[g]||[],cb=CER()[g],ex=!!FB.exp[g]||(FB.edit||''
       +'<textarea id="fbTx" spellcheck="true" lang="pt-BR" autocapitalize="sentences" autocorrect="on" maxlength="1200" placeholder="O que você fez bem ou errou? O que viu dos outros? O que decidiu a partida?">'+esc(x?x.txt:'')+'</textarea>'
       +'<div class="fbl">Sobre quem?</div><div class="fbc">'+FBQ.map(n=>'<button type="button" data-s="'+n+'" aria-pressed="'+FB.sobre.includes(n)+'">'+(n===q?'Eu':n)+'</button>').join('')+'<button type="button" data-s="Time" aria-pressed="'+FB.sobre.includes('Time')+'">Time todo</button></div>'
       +'<div class="fbl">O que mais pesou (opcional)</div><div class="fbc">'+FBT.map(t=>'<button type="button" data-t="'+t+'" aria-pressed="'+FB.tags.includes(t)+'">'+t+'</button>').join('')+'</div>'
-      +'<div class="fba"><button class="btn pri" type="button" data-fbs="'+esc(key)+'">Salvar</button><button class="btn" type="button" data-fbc="1">Cancelar</button><button class="btn" type="button" data-fbz="'+esc(key)+'">Copiar pro zap</button>'+(x?'<button class="btn" type="button" data-fbd="'+esc(key)+'">Apagar</button>':'')+'</div><div class="mute fbm" id="fbMsg">'+(FB.mode==='local'?'Neste arquivo o feedback fica só neste aparelho. Use "Copiar pro zap".':'')+'</div></div>';
+      +pinField(q)+'<div class="fba"><button class="btn pri" type="button" data-fbs="'+esc(key)+'">Salvar</button><button class="btn" type="button" data-fbc="1">Cancelar</button><button class="btn" type="button" data-fbz="'+esc(key)+'">Copiar pro zap</button>'+(x?'<button class="btn" type="button" data-fbd="'+esc(key)+'">Apagar</button>':'')+'</div><div class="mute fbm" id="fbMsg">'+(FB.mode==='local'?'Neste arquivo o feedback fica só neste aparelho. Use "Copiar pro zap".':'')+'</div></div>';
     return '<div class="fbs" style="--c:'+c+'"><div class="fbh"><b>'+q+'</b>'+(x?fbSob(x):'')+(ex?'<button type="button" class="fbk" data-fbe="'+esc(key)+'">'+(x?'Editar':'Escrever')+'</button>':'')+'</div>'
       +(x?'<div class="fbt">'+esc(x.obj||x.txt)+'</div>'+(x.obj?'<details class="fbO"><summary>ver o texto original</summary>'+esc(x.txt)+'</details>':cb&&cb.resumos&&cb.resumos[q]?'<div class="fbRs">Resumo do Claude: '+esc(cb.resumos[q])+'</div>':'')+(x.tags&&x.tags.length?'<div class="tg2">'+x.tags.map(esc).join(' · ')+'</div>':''):'<div class="mute fbt">Ainda não escreveu.</div>')+'</div>'}).join('');
   return h+fbCer(g,ex,cb)}
@@ -1487,16 +1517,19 @@ function fbCer(g,ex,cb){const R=FB.rep[g]||[];if(!ex&&!(cb&&cb.txt)&&!R.length)r
   const T=R.map(x=>({ts:+x.ts||0,k:'r',who:x.quem,txt:x.obj||x.txt})).concat(((cb&&cb.treplicas)||[]).map(t=>({ts:+t.ts||0,k:'t',para:t.para,txt:t.txt}))).sort((a,b)=>a.ts-b.ts);
   let h='<div class="fbCb"><div class="fbh"><b>🧠 Cérebro</b></div>'+(cb&&cb.txt?'<div class="fbt">'+esc(cb.txt)+'</div>':'<div class="mute fbt">O comentário do Cérebro sobre esta partida chega na próxima sincronização.</div>')
    +T.map(t=>t.k==='r'?'<div class="fbR" style="--c:'+(FBCOL[t.who]||'#c8aa6e')+'"><b>'+esc(t.who)+' (réplica):</b> '+esc(t.txt)+'</div>':'<div class="fbR cb"><b>Cérebro'+(t.para?' → '+esc(t.para):'')+' (tréplica):</b> '+esc(t.txt)+'</div>').join('');
-  if(ex){if(FB.redit===g)h+='<div class="fbl">Quem responde?</div><div class="fbc">'+FBQ.map(n=>'<button type="button" data-rq="'+n+'" aria-pressed="'+(FB.rq===n)+'">'+n+'</button>').join('')+'</div><textarea id="fbTx" spellcheck="true" lang="pt-BR" autocapitalize="sentences" autocorrect="on" maxlength="800" placeholder="Concorda? Discorda? O que o Cérebro não viu?"></textarea><div class="fba"><button class="btn pri" type="button" data-fbrs="'+esc(g)+'">Enviar réplica</button><button class="btn" type="button" data-fbc="1">Cancelar</button><button class="btn" type="button" data-fbrz="'+esc(g)+'">Copiar pro zap</button></div><div class="mute fbm" id="fbMsg">'+(FB.mode==='local'?'Neste arquivo a réplica fica só neste aparelho. Use "Copiar pro zap".':'O Cérebro responde na próxima sincronização.')+'</div>';
+  if(ex){if(FB.redit===g)h+='<div class="fbl">Quem responde?</div><div class="fbc">'+FBQ.map(n=>'<button type="button" data-rq="'+n+'" aria-pressed="'+(FB.rq===n)+'">'+n+'</button>').join('')+'</div><textarea id="fbTx" spellcheck="true" lang="pt-BR" autocapitalize="sentences" autocorrect="on" maxlength="800" placeholder="Concorda? Discorda? O que o Cérebro não viu?"></textarea>'+pinField(FB.rq)+'<div class="fba"><button class="btn pri" type="button" data-fbrs="'+esc(g)+'">Enviar réplica</button><button class="btn" type="button" data-fbc="1">Cancelar</button><button class="btn" type="button" data-fbrz="'+esc(g)+'">Copiar pro zap</button></div><div class="mute fbm" id="fbMsg">'+(FB.mode==='local'?'Neste arquivo a réplica fica só neste aparelho. Use "Copiar pro zap".':'O Cérebro responde na próxima sincronização.')+'</div>';
     else h+='<button type="button" class="fbk" style="margin:8px 0 0" data-fbr="'+esc(g)+'">'+(cb&&cb.txt?'Responder ao Cérebro':'Escrever para o Cérebro')+'</button>'}
   return h+'</div>'}
 async function fbFix(txt){try{if(!(window.claude&&window.claude.use))return null;const sm=await Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),8000))]);if(!sm)return null;
   const r=await Promise.race([sm('Você revisa feedbacks de partidas de League of Legends escritos por jogadores brasileiros. Corrija a ortografia, a pontuação e a gramática do texto abaixo e deixe-o objetivo e curto (no máximo 2 frases), em português do Brasil. Não mude o sentido, não invente fatos, não suavize nem aumente críticas e mantenha quem fez o quê. Mantenha termos do jogo como estão (nomes de campeões, gank, farm, wave, Arauto, larvas, barão, dragão, TP, flash). Responda só com o texto revisado, sem aspas e sem comentários.\n\nTexto:\n'+txt,{modelTier:'quick',cache:false}),new Promise((_,j)=>setTimeout(()=>j(new Error('tempo')),25000))]);
   const t=(r&&r.text||'').trim().replace(/^["“]|["”]$/g,'');return t&&t.length<=1200?t:null}catch(e){return null}}
 async function fbRep(g){const msg=$('fbMsg'),txt=(($('fbTx')||{}).value||'').trim().slice(0,800);if(!FB.rq){if(msg)msg.textContent='Escolha quem está respondendo.';return}if(!txt){if(msg)msg.textContent='Escreva a réplica.';return}
+  const pin=fbRpc()?(($('fbPin')||{}).value||'').trim():'';if(fbRpc()&&!pinOk(pin)){if(msg)msg.textContent='Digite o PIN de '+FB.rq+' (4 números).';return}
   if(msg)msg.textContent='Corrigindo o português…';const ob=await fbFix(txt);
   const ts=Date.now(),rec=Object.assign({g,quem:FB.rq,txt,tipo:'replica',ts},ob&&ob!==txt?{obj:ob}:{}),id=fbId(g,FB.rq)+'_r'+ts,loc=()=>{const o=fbLocal();o[id]=rec;localStorage.setItem('escalada_fb',JSON.stringify(o));return o};
   if(msg)msg.textContent='Enviando…';
+  if(fbRpc()){try{const r=await FB.db.rpc('fb_salvar',{p_id:id,p_data:rec,p_pin:pin});if(!r||!r.ok){if(String(r&&r.erro).startsWith('errado'))pinSet(FB.rq,'');if(msg)msg.textContent=PINERR(r&&r.erro);return}
+      pinSet(FB.rq,pin);if(r.pin==='criado'){FB.pins[FB.rq]=true;FB.pmsg='PIN de '+FB.rq+' criado e salvo neste aparelho.';fbPinPaint()}FB.redit=null;FB.exp[g]=true;if(document.activeElement)document.activeElement.blur();fbPaint()}catch(e){if(msg)msg.textContent='Não deu para enviar agora. Tente de novo.'}return}
   try{if(FB.mode==='db'&&FB.db){try{await FB.db.collection('feedback').doc(id).set(rec)}catch(e){loc();if(msg)msg.textContent='Sem permissão para gravar no painel: ficou salvo neste aparelho. Use "Copiar pro zap".';return}}else fbIndex(Object.values(loc()));
     FB.redit=null;FB.exp[g]=true;if(document.activeElement)document.activeElement.blur();fbPaint()}catch(e){if(msg)msg.textContent='Não deu para enviar agora. Tente de novo.'}}
 function fbPaint(){const a=document.activeElement;if(a&&a.id==='fbTx')return;
@@ -1513,8 +1546,13 @@ async function fbSave(key,del){const [g,q]=key.split('|'),msg=$('fbMsg'),txt=del
   if(!del&&!txt){if(msg)msg.textContent='Escreva alguma coisa antes de salvar.';return}
   if(!del&&!rec.sobre.length){if(msg)msg.textContent='Marque sobre quem é o feedback (pode ser mais de um).';return}
   const loc=()=>{const o=fbLocal();if(txt)o[id]=rec;else delete o[id];localStorage.setItem('escalada_fb',JSON.stringify(o));return o};
+  const pin=fbRpc()?(($('fbPin')||{}).value||'').trim():'';if(fbRpc()&&!pinOk(pin)){if(msg)msg.textContent='Digite o PIN de '+q+' (4 números).';return}
   if(!del){if(msg)msg.textContent='Corrigindo o português…';const ob=await fbFix(txt);if(ob&&ob!==txt)rec.obj=ob}
-  if(msg)msg.textContent='Salvando…';
+  if(msg)msg.textContent=del?'Apagando…':'Salvando…';
+  if(fbRpc()){try{const r=del?await FB.db.rpc('fb_apagar',{p_id:id,p_pin:pin}):await FB.db.rpc('fb_salvar',{p_id:id,p_data:rec,p_pin:pin});
+      if(!r||!r.ok){if(String(r&&r.erro).startsWith('errado'))pinSet(q,'');if(msg)msg.textContent=PINERR(r&&r.erro);return}
+      pinSet(q,pin);if(r.pin==='criado'){FB.pins[q]=true;FB.pmsg='PIN de '+q+' criado e salvo neste aparelho.';fbPinPaint()}
+      FB.edit=null;FB.exp[g]=true;if(document.activeElement)document.activeElement.blur();fbPaint()}catch(e){if(msg)msg.textContent='Não deu para salvar agora. Tente de novo.'}return}
   try{if(FB.mode==='db'&&FB.db){const ref=FB.db.collection('feedback').doc(id);try{if(txt)await ref.set(rec);else await ref.delete();const o=fbLocal();if(o[id]){delete o[id];localStorage.setItem('escalada_fb',JSON.stringify(o))}}
       catch(e){loc();if(msg)msg.textContent='Sem permissão para gravar no painel: ficou salvo neste aparelho. Use "Copiar pro zap" e mande pro Neres.';return}}
     else fbIndex(Object.values(loc()));
@@ -1526,7 +1564,7 @@ function fbZap(key){const [g,q]=key.split('|'),T=fbGame(g),p=T[0];if(!p)return;
   const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');$('fbMsg').textContent='Copiado. Cola no zap.'}catch(e){}a.remove()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fbx],[data-fbe],[data-s],[data-t],[data-fbs],[data-fbc],[data-fbz],[data-fbd],[data-fbr],[data-rq],[data-fbrs],[data-fbrz]');if(!b||!b.closest('.fbw'))return;
   if(b.dataset.fbr){FB.redit=b.dataset.fbr;FB.edit=null;FB.exp[b.dataset.fbr]=true;if(document.activeElement)document.activeElement.blur();fbPaint();const t=$('fbTx');if(t)t.focus({preventScroll:true});return}
-  if(b.dataset.rq){FB.rq=b.dataset.rq;b.parentNode.querySelectorAll('[data-rq]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(b.dataset.rq){FB.rq=b.dataset.rq;b.parentNode.querySelectorAll('[data-rq]').forEach(x=>x.setAttribute('aria-pressed',x===b));const L=$('fbPinL'),I=$('fbPin');if(L)L.textContent=pinLab(FB.rq);if(I)I.value=FBPIN()[FB.rq]||'';return}
   if(b.dataset.fbrs){fbRep(b.dataset.fbrs);return}
   if(b.dataset.fbrz){const g=b.dataset.fbrz,T=fbGame(g),p=T[0],tx=(($('fbTx')||{}).value||'').trim();if(!p)return;const cb=CER()[g];const t='💬 Réplica de '+(FB.rq||'?')+' · '+p.data.slice(8,10)+'/'+p.data.slice(5,7)+' '+p.hora.replace(':','h')+'\n'+(cb&&cb.txt?'Cérebro disse: '+cb.txt+'\n':'')+tx;const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');$('fbMsg').textContent='Copiado. Cola no zap.'}catch(_){}a.remove();return}
   const blur=()=>{if(document.activeElement)document.activeElement.blur()};
