@@ -276,7 +276,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
 .t55{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.t55 span{background:#0c1729;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px;color:var(--mute)}.t55 b{color:var(--gold2)}
 .dc .pd{font-size:12px;color:var(--gold);margin-top:-4px}.dc .pd.off{color:var(--mute)}
 .pw-c.past select{opacity:.6}.pw-c.today select{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy)}.pw-c small.ok{color:#3ee0a6}.pw-c small.no{color:#f0896a}.pw-t span{display:block}.pw-t b.no{color:#f0896a}
-i.rep{font-style:normal;background:rgba(10,200,185,.18);color:var(--cy);border-radius:4px;padding:0 4px;font-weight:700}
+i.rep{font-style:normal;background:rgba(10,200,185,.14);color:var(--cy);border-radius:4px;padding:1px 6px;font-weight:600;font-size:11.5px;align-self:flex-start;white-space:nowrap}
 .short{margin-top:12px;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:8px;background:rgba(200,170,110,.07);border:1px solid var(--gold3)}.short b{color:var(--gold2)}
 .md{padding:16px;margin-bottom:16px;border-color:var(--gold3)}.mdH{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mdH h3{margin:0;font:700 20px "Barlow Semi Condensed";color:var(--gold2)}
 .mdG{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}@media(max-width:820px){.mdG{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){.mdG{grid-template-columns:1fr}}
@@ -334,10 +334,10 @@ body.lite section.adv,body.lite .snav a.adv{display:none}#liteB{margin-left:auto
 .bjt{margin-left:auto;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px}.bjt.on{color:var(--gold2);border-color:var(--gold3);background:rgba(200,170,110,.08)}
 .bh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.bh input{background:#0c1729;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:600 14px inherit;color-scheme:dark}
 .bx{background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer}
-.brow{display:grid;grid-template-columns:4.2em auto minmax(0,1fr) auto;gap:6px;align-items:center;font-size:14px;border-top:1px solid var(--line);padding-top:6px}.brow.off .bnm,.brow.off .bgoal{color:var(--mute)}
+.brow{display:grid;grid-template-columns:4.4em auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px;border-top:1px solid var(--line);padding:8px 0 2px}.brow.off .bnm,.brow.off .bgoal{color:var(--mute)}
 .bnm{font-weight:700;color:var(--ink)}.stp{display:inline-flex;align-items:center;border:1px solid var(--gold3);border-radius:8px;overflow:hidden}.stp button{width:32px;height:32px;border:0;background:#0c1729;color:var(--gold2);font:700 18px inherit;cursor:pointer}.stp button:active{background:#13233c}.stp b{min-width:28px;text-align:center;color:var(--gold2)}
-.bgoal{font-size:13px;color:var(--gold);white-space:nowrap}.bn{font-size:13px;color:var(--mute)}.bres{font-size:12px;font-weight:700;color:var(--ink)}.bres.ok{color:#3ee0a6}.bres.no{color:#f0896a}
-.bf{background:none;border:0;color:var(--mute);font-size:12px;text-decoration:underline;cursor:pointer;padding:4px}
+.bgoal{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--gold);line-height:1.2;min-width:0}.bgoal b{font-weight:700;white-space:nowrap}.bgoal .bres{align-self:flex-start}.bn{font-size:13px;color:var(--mute)}.bres{font-size:12px;font-weight:700;color:var(--ink)}.bres.ok{color:#3ee0a6}.bres.no{color:#f0896a}
+.bf{background:none;border:1px solid var(--line);color:var(--mute);font-size:12px;border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}.bf:hover{color:var(--gold2);border-color:var(--gold3)}
 
 .hjK{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}.hjK span{border-radius:999px;padding:2px 8px;border:1px solid var(--line)}.hjK .kb{color:#f0896a;border-color:rgba(224,83,61,.5);background:var(--lossbg)}.hjK .kg{color:#3ee0a6;border-color:rgba(62,224,166,.4)}.hjK i{font-style:normal;margin-left:3px}.hjK i.up{color:#3ee0a6}.hjK i.dn{color:#f0896a}
 .hjB{grid-column:1/-1;font-size:12px;color:#ffcf7a;background:rgba(255,190,80,.08);border:1px solid rgba(255,190,80,.35);border-radius:6px;padding:4px 8px}.hjB b{color:var(--gold2)}
@@ -770,6 +770,7 @@ const DB={collection:col=>({doc:id=>ref(col,id),onSnapshot:(cb,err)=>sub(col,nul
 window.claude={use:async n=>n==='db'?DB:null};
 })();
 </script>
+
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1702,7 +1703,7 @@ function renderBoard(C,P){const base=monOf(gnow());base.setDate(base.getDate()+7
       let res='';if(past)res=s.np?'<span class="bres '+(s.w>=need55(n||s.np)?'ok':'no')+'">'+s.w+'V '+(s.np-s.w)+'D</span>':(n?'<span class="bres no">não jogou</span>':'');
       else if(today&&s.np)res='<span class="bres '+(s.w>=goal?'ok':'')+'">'+s.w+'V '+(s.np-s.w)+'D</span>';
       const ctl=past?'<span class="bn">'+(n?n+' jogos':'folga')+'</span>':'<span class="stp"><button data-k="'+esc(k)+'" data-i="'+i+'" data-d="-1" aria-label="menos um jogo para '+esc(nm)+'">−</button><b>'+(n||'—')+'</b><button data-k="'+esc(k)+'" data-i="'+i+'" data-d="1" aria-label="mais um jogo para '+esc(nm)+'">+</button></span>';
-      return '<div class="brow'+(n||ex?'':' off')+'"><span class="bnm">'+esc(short(nm))+'</span>'+ctl+'<span class="bgoal">'+(tot?'meta '+goal+'V'+(ex?' <i class="rep">+'+ex.g+'</i>':''):'folga')+(res?'<br>'+res:'')+'</span>'+(past?'':'<button class="bf" data-k="'+esc(k)+'" data-i="'+i+'" data-f="1">'+(n?'folga':'voltar')+'</button>')+'</div>'}).join('');
+      return '<div class="brow'+(n||ex?'':' off')+'"><span class="bnm">'+esc(short(nm))+'</span>'+ctl+'<span class="bgoal">'+(tot?'<b>meta '+goal+'V</b>'+(ex?'<i class="rep" title="jogos de reposição">+'+ex.g+' reposição</i>':''):'<b>folga</b>')+(res?res:'')+'</span>'+(past?'':'<button class="bf" data-k="'+esc(k)+'" data-i="'+i+'" data-f="1" aria-label="'+(n?'dar folga para ':'voltar a jogar: ')+esc(nm)+'">'+(n?'folga':'voltar')+'</button>')+'</div>'}).join('');
     const hrs=past?'<span class="bh">'+bl.map(b=>b[0]+'–'+(b[1]==='24:00'?'0h':b[1])).join(' · ')+'</span>':'<span class="bh"><input type="time" data-h="0" data-i="'+i+'" value="'+hOut(bl[0][0])+'" aria-label="início"> – <input type="time" data-h="1" data-i="'+i+'" value="'+hOut(bl[bl.length-1][1])+'" aria-label="fim">'+(cust?'<button class="bx" data-i="'+i+'" data-r="1" title="voltar ao horário padrão">padrão</button>':(bl.length>1?'<small class="mute">pausa '+bl[0][1]+'–'+bl[1][0]+'</small>':''))+'</span>';
     return '<div class="bday'+(today?' today':'')+(past?' past':'')+'"><div class="bhd"><b>'+DNM[d.getDay()]+' '+fdd(d)+'</b>'+(today?'<span class="btag">hoje</span>':'')+'<span class="bjt'+(t>=2?' on':'')+'">'+jl+(jr?' · '+jr:'')+'</span></div>'+hrs+rows+'</div>'}).join('')}
 function setPlanAt(k,i,v){const base=monOf(gnow());base.setDate(base.getDate()+7*planOff);const wk=ymd(base),arr=planWeek(wk,k);arr[i]=Math.max(0,Math.min(14,v));const d=new Date();PLN[wk]=PLN[wk]||{};PLN[wk][k]={d:arr,ts:d.toISOString().slice(0,19)};savePlan();render()}
