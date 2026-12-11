@@ -215,6 +215,7 @@ h2{position:relative;padding-bottom:10px}h2::after{content:"";position:absolute;
   <div class="sh"><div><h2>Hoje</h2><p id="hojeS"></p></div></div>
   <div class="hoje" id="hoje"></div>
   <div class="card plc" id="placar"></div>
+  <details class="mgD hjD" id="mtD"><summary>🎯 Metas do técnico <span class="mute" id="mtS"></span></summary><div class="dm" id="mtB"></div></details>
   <details class="mgD hjD fbD" id="fbD"><summary>📝 Feedback das partidas <span class="mute" id="fbS"></span></summary><div class="dm" id="fbHoje"></div><div class="dm" id="fbPinBox"></div></details>
   <details class="mgD hjD"><summary>Meta de hoje em detalhe <span class="mute">· tabela dos 55% e regra para continuar</span></summary><div class="dm" id="agMeta"></div></details>
 </div></section>
@@ -748,6 +749,8 @@ i.xU{color:#0ac8b9}i.xD{color:#e0533d}i.xE{color:#8b98a9}
 .fbR.cb{--c:#c8aa6e;color:#e8dcc0}.fbR b{color:var(--c)}.fbO{margin-top:4px;font-size:12px;color:#8b98a9}.fbO summary{cursor:pointer}.fbRs{margin-top:4px;font-size:12.5px;color:#a9b4c2;font-style:italic}
 .fbCb textarea{width:100%;min-height:70px;margin-top:6px;background:#050b14;color:#f0e6d2;border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;font-size:15px;box-sizing:border-box}
 .fbCb .fbc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.fbCb .fbc button{background:#0c1626;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.mtT{font-size:14px;line-height:1.5;color:var(--gold2);margin-bottom:10px}.mtG{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.mtP{background:#0c1626;border-left:3px solid var(--c);border-radius:4px;padding:8px 10px}.mtP>b{color:var(--c);font-size:15px}
+.mtL{display:grid;grid-template-columns:1.3em 1fr auto;gap:6px;align-items:baseline;font-size:13.5px;line-height:1.35;margin-top:4px}.mtL .mute{font-size:12px;white-space:nowrap}.mtI{font-style:normal;font-weight:700;text-align:center}.mtI.ok{color:#3ee0a6}.mtI.no{color:#f0896a}.mtI.n{color:var(--mute)}.mtN{font-size:12px;margin-top:8px}
 .fbP{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}.fbP label{font-size:13px;color:var(--mute)}.fbP input,.fbPr input{width:5.2em;background:#050b14;color:var(--gold2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:16px;letter-spacing:.3em;text-align:center}
 .fbPin{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.6}.fbPin .fbk{margin:0 6px 0 0}.fbPf{margin-top:6px}.fbPin .fbc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.fbPin .fbc button{background:#0c1626;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}.fbPin .fbc button[aria-pressed=true]{color:#050b14;background:var(--cy);border-color:var(--cy)}
 .fbPr{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.fbPr label{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:12px}.fbPr .btn{margin:0}.fbPm{color:var(--cy)}
@@ -1458,6 +1461,22 @@ function pStats(L){const n=L.length,sum=f=>L.reduce((s,p)=>s+(f(p)||0),0),Lm=L.f
   const ob=Lt.length?Lt.reduce((s,p)=>{let a=0,b=0;[1,3,4,5,6].forEach(i=>{a+=p.us[i];b+=p.en[i]});return s+(a+b?a/(a+b):.5)},0)/Lt.length:null;
   return {n,w,K,D:Dd,A,wr:n?100*w/n:0,kda:(K+A)/Math.max(1,Dd),dpg:n?Dd/n:0,kpm:K/sec,ppm:(K+A)/sec,cpm:sum(p=>p.cs)/sec,dpm:Ld.reduce((s,p)=>s+p.dmg,0)/secd,gpm:Ld.reduce((s,p)=>s+(p.gold||0),0)/secd,cw:L.filter(p=>p.cw!=null).length?L.filter(p=>p.cw!=null).reduce((s,p)=>s+p.cw,0)/L.filter(p=>p.cw!=null).length:0,obj:ob,kp:L.filter(p=>p.tk).length?100*L.filter(p=>p.tk).reduce((s,p)=>s+(p.k+p.a)/p.tk,0)/L.filter(p=>p.tk).length:null}}
 
+/* ---------- metas do técnico ---------- */
+const MTX=m=>m.t==='mortes'?'Até '+m.max+' mortes por partida':m.t==='visao'?m.min+' ou mais sentinelas de controle por partida':m.t==='evitar'?'Sem '+m.c.join(' e '):m.t==='pool'?'Só '+m.c.join(' ou '):m.t==='stop'?'Pausa de 15 min depois de 2 derrotas seguidas':'';
+function mtConta(m,L){if(m.t==='stop'){let ok=0,n=0;const by={};L.forEach(p=>{const g=gday(p.data,p.hora);(by[g]=by[g]||[]).push(p)});
+    const mi=p=>{const [y,mo,dd]=p.data.split('-').map(Number),[h,mm]=p.hora.split(':').map(Number);return Date.UTC(y,mo-1,dd,h,mm)/6e4};
+    Object.values(by).forEach(G=>{G.sort((a,b)=>mi(a)-mi(b));let st=0;for(let i=0;i<G.length;i++){if(st>=2&&i>0){n++;if(mi(G[i])-(mi(G[i-1])+num(G[i-1].min))>=15)ok++;st=0}st=G[i].res==='D'?st+1:0}});return [ok,n]}
+  const f=m.t==='mortes'?p=>num(p.d)<=m.max:m.t==='visao'?p=>p.cw!=null&&num(p.cw)>=m.min:m.t==='evitar'?p=>!m.c.includes(p.campeao):m.t==='pool'?p=>m.c.includes(p.campeao):null;
+  if(!f)return [0,0];const T=m.t==='visao'?L.filter(p=>p.cw!=null):L;return [T.filter(f).length,T.length]}
+function renderMetas(){const M=D.metas,el=$('mtB');if($('mtD'))$('mtD').hidden=!M;if(!el||!M)return;
+  const P=partidas().filter(RK),hoje=ymd(gnow()),ini=(()=>{const d=gnow();d.setDate(d.getDate()-6);const k=ymd(d);return k<M.desde?M.desde:k})();
+  let cOk=0,cN=0;
+  const rows=Object.keys(M.jog).map(nm=>{const mine=P.filter(p=>p.conta===nm),H=mine.filter(p=>gday(p.data,p.hora)===hoje),S=mine.filter(p=>{const g=gday(p.data,p.hora);return g>=ini&&g<=hoje});
+    return '<div class="mtP" style="--c:'+(FBCOL[SN(nm)==='Neresz'?'Neres':SN(nm)]||'#c8aa6e')+'"><b>'+esc(SN(nm))+'</b>'+M.jog[nm].map(m=>{const [ho,hn]=mtConta(m,H),[so,sn]=mtConta(m,S);if(hn){cN++;if(ho===hn)cOk++}
+      const ic=!hn?'<i class="mtI n" aria-label="sem partidas hoje">·</i>':ho===hn?'<i class="mtI ok" aria-label="cumpriu hoje">✓</i>':'<i class="mtI no" aria-label="não cumpriu hoje">✗</i>';
+      return '<div class="mtL">'+ic+'<span>'+esc(MTX(m))+'</span><span class="mute num">'+(hn?'hoje '+ho+'/'+hn:'')+(sn&&sn!==hn?(hn?' · ':'')+'semana '+so+'/'+sn:'')+'</span></div>'}).join('')+'</div>'}).join('');
+  el.innerHTML='<div class="mtT">'+M.time.map(t=>'<div>• '+esc(t)+'</div>').join('')+'</div><div class="mtG">'+rows+'</div><div class="mute mtN">✓ cumpriu em todas as partidas do dia · ✗ falhou em alguma · contagem pelas partidas do op.gg</div>';
+  $('mtS').textContent=cN?'· hoje '+cOk+' de '+cN+' cumpridas':'· '+Object.values(M.jog).reduce((s,a)=>s+a.length,0)+' metas da semana'}
 /* ---------- feedback das partidas ---------- */
 const FBQ=['Neres','Romero','Pinha','Canon'],FBT=['Rota','Selva','Objetivos','Lutas','Draft','Visão','Mental'],FBCOL={Neres:'#0ac8b9',Romero:'#c8aa6e',Pinha:'#b48cff',Canon:'#5383e8'};
 const FB={map:{},rep:{},db:null,mode:'carregando',exp:{},edit:null,redit:null,rq:'',tags:[],sobre:[],pins:{},pq:'',popen:false,pmsg:''};
@@ -1792,7 +1811,7 @@ function renderTabs(C){if(V!=='dupla'&&!C[V])V=KEYS()[0]||'neresz';$('vTabs').in
 /* ---------- render ---------- */
 let RQ=0;function render(){if(RQ)return;RQ=requestAnimationFrame(()=>{RQ=0;render0()})}
 function render0(){const C=contas(),P=partidas();renderTabs(C);renderPlayers(C,P);renderStage(C);renderCoach(P);renderHoje(C,P);renderClimb(C,P);renderProj(C,P);renderAgenda(P);renderMissoes(C,P);renderMissaoDia(P);renderMeta(C,P);renderRecent(P);renderEvo(C,P);renderAnalise(P);renderRaioX(C,P);renderDiag(C,P);renderPoolRv(C,P);renderPick(C,P);renderHist(P);renderChamps(C,P);renderPlan(P);renderTat();renderMetaGuia();
-  const u=Object.values(C).map(c=>c.atualizado).filter(Boolean).sort().pop();$('sync').innerHTML=u?'Sincronizado com op.gg · <b>'+esc(u.replace('T',' ').slice(0,16).split(' ')[0].split('-').reverse().join('/')+' '+u.slice(11,16))+'</b>'+(FALL?' · cópia salva':''):'Sem sincronização';renderSums(C,P);renderSplash(P);try{renderHab()}catch(e){}try{renderErros(P)}catch(e){console.error(e)}try{renderJuntos(P)}catch(e){console.error(e)}try{renderRanking()}catch(e){}try{if(!FB.started){FB.started=1;fbInit()}else fbHoje()}catch(e){console.error(e)}}
+  const u=Object.values(C).map(c=>c.atualizado).filter(Boolean).sort().pop();$('sync').innerHTML=u?'Sincronizado com op.gg · <b>'+esc(u.replace('T',' ').slice(0,16).split(' ')[0].split('-').reverse().join('/')+' '+u.slice(11,16))+'</b>'+(FALL?' · cópia salva':''):'Sem sincronização';renderSums(C,P);renderSplash(P);try{renderHab()}catch(e){}try{renderErros(P)}catch(e){console.error(e)}try{renderJuntos(P)}catch(e){console.error(e)}try{renderRanking()}catch(e){}try{renderMetas()}catch(e){console.error(e)}try{if(!FB.started){FB.started=1;fbInit()}else fbHoje()}catch(e){console.error(e)}}
 
 
 /* ---------- abas + menus que abrem e fecham ---------- */
