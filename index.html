@@ -137,7 +137,7 @@ h2{position:relative;padding-bottom:10px}h2::after{content:"";position:absolute;
 .snav a:hover,.snav a.on{color:var(--gold2);border-color:var(--gold3);background:#0c1729}
 @media(min-width:900px){.snav{position:sticky;top:0}}
 </style>
-<div class="bar0"><div class="logo">Escalada <i>ranqueada</i></div><nav class="tabbar" id="tabbar" aria-label="Abas"></nav><div class="sync"><span id="sync">Carregando dados…</span></div></div>
+<div class="bar0"><div class="logo">Escalada <i>ranqueada</i></div><nav class="tabbar" id="tabbar" aria-label="Abas"></nav><div class="sync"><span id="sync">Carregando dados…</span> <button type="button" class="syncB" id="bSync" aria-live="polite">⟳ Atualizar</button></div></div>
 <div class="relOv" id="relOv" hidden role="dialog" aria-modal="true" aria-labelledby="relTit">
  <div class="relBar">
   <div class="relRow"><b id="relTit">Relatório</b><span class="relSp"></span><button type="button" class="relA" id="relPdf">Salvar em PDF</button><button type="button" class="relA" id="relCopy">Copiar para WhatsApp</button><button type="button" class="relX" id="relClose" aria-label="Fechar relatório">✕</button></div>
@@ -669,7 +669,8 @@ section.band,header.hero{background:transparent!important;border:0!important}
 .band{padding:clamp(18px,2.6vw,34px) max(4vw,16px)}
 .bar0{position:sticky;top:0;z-index:40;justify-content:flex-start;gap:18px;padding:10px max(4vw,16px);background:rgba(5,11,20,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(200,170,110,.18)}
 .logo{font:600 24px 'Cormorant Garamond',serif;letter-spacing:.03em;color:#f0e6d2}.logo i{color:#c8aa6e}
-.bar0 .sync{margin-left:auto;font-size:12px;color:#8d9aae}
+.bar0 .sync{margin-left:auto;font-size:12px;color:#8d9aae;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.syncB{border:1px solid rgba(10,200,185,.45);background:rgba(10,200,185,.08);color:#0ac8b9;font:600 12.5px Inter,sans-serif;padding:5px 12px;border-radius:999px;cursor:pointer;min-height:30px;white-space:nowrap}.syncB:hover{background:rgba(10,200,185,.16)}.syncB[disabled]{opacity:.7;cursor:wait}.syncB.ok{color:#3ee0a6;border-color:rgba(62,224,166,.5)}.syncB.no{color:#f0896a;border-color:rgba(240,137,106,.5)}
 .tabbar{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid rgba(200,170,110,.2)}
 .tabbar button{display:flex;align-items:center;gap:6px;border:0;background:none;color:#9aa6b8;font:600 14px Inter,sans-serif;padding:8px 16px;border-radius:999px;cursor:pointer;min-height:38px}
 .tabbar button[aria-pressed=true]{color:#0a0f18;background:linear-gradient(135deg,#f0e6d2,#c8aa6e)}
@@ -1950,10 +1951,31 @@ $('useReal').addEventListener('click',()=>{wrTouched=false;renderClimb(contas(),
 $('pool').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pickC=b.dataset.c;renderPick(contas(),partidas())}});
 $('enemy').addEventListener('input',renderVs);
 
+
+/* ---------- botão Atualizar: busca no op.gg pela função do Supabase e junta ao dados.json ---------- */
+const SBU='https://hwkgohbeuhvdhuoznbdo.supabase.co',SBK='sb_publishable_-iKfjsGqm3Hr_KulDvEvbg_YqrYaEGk',LIVE={p:{},elo:{},st:null};
+const atMs=a=>{if(!a)return 0;const [d,h]=String(a).split('T');return Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),+(h||'0').slice(0,2),+(h||'0').slice(3,5))+3*36e5};
+const atStr=ms=>new Date(ms-3*36e5).toISOString().slice(0,16);
+function applyLive(){if(!D||!D.contas)return false;let ch=false;const C=D.contas,P=D.partidas||(D.partidas=[]);
+  Object.entries(LIVE.elo).forEach(([k,e])=>{const c=C[k];if(!c||!e||!e.ts)return;if(e.ts>atMs(c.atualizado)){if('flex' in e)c.flex=e.flex;if('solo' in e)c.solo=e.solo;c.atualizado=atStr(e.ts);ch=true}});
+  const mm=p=>atMs(p.data+'T'+p.hora);
+  Object.values(LIVE.p).forEach(r=>{if(!r||!r.conta||P.some(x=>x.id===r.id||(x.conta===r.conta&&Math.abs(mm(x)-mm(r))<=18e4)))return;P.push(Object.assign({},r));ch=true});
+  return ch}
+async function loadLive(){try{const r=await fetch(SBU+'/rest/v1/docs?collection=eq.live&select=id,data',{headers:{apikey:SBK,Authorization:'Bearer '+SBK},cache:'no-store'});if(!r.ok)return;const L=await r.json();
+  L.forEach(x=>{if(x.id==='estado')LIVE.st=x.data;else if(x.id.startsWith('elo_'))LIVE.elo[x.id.slice(4)]=x.data;else if(x.data&&x.data.conta)LIVE.p[x.id]=x.data});if(applyLive())render()}catch(e){}}
+(()=>{const b=$('bSync');if(!b)return;const lab='⟳ Atualizar';let tm=null;const show=(t,c)=>{b.textContent=t;b.className='syncB'+(c?' '+c:'');clearTimeout(tm);tm=setTimeout(()=>{b.textContent=lab;b.className='syncB'},9000)};
+  b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Buscando no op.gg…';b.className='syncB';
+    try{const r=await fetch(SBU+'/functions/v1/sync-opgg',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:'{}'}),j=await r.json();
+      if(!j.ok)show('op.gg não respondeu agora','no');
+      else if(j.espera){await loadLive();show('Atualizado há pouco · de novo em '+Math.ceil(j.espera/60)+' min','ok')}
+      else{await loadLive();show(j.novas?('✓ '+j.novas+(j.novas>1?' partidas novas':' partida nova')):'✓ Nada novo no op.gg',j.erros&&j.erros.length?'no':'ok')}}
+    catch(e){show('Sem conexão agora','no')}b.disabled=false})})();
+setInterval(loadLive,60000);
+
 /* ---------- carga ---------- */
 const getJ=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
 Promise.all([getJ('dados.json'),getJ('builds.json'),getJ('icons.json')]).then(([d,b,ic])=>{
-  if(d)D=d;if(b)B=b;if(ic){sprite=ic;ic.names.forEach((n,i)=>{ICON[norm(n)]=i})}
+  if(d){D=d;applyLive();loadLive()}if(b)B=b;if(ic){sprite=ic;ic.names.forEach((n,i)=>{ICON[norm(n)]=i})}
   $('champList').innerHTML=(ic?ic.names:[]).map(n=>'<option value="'+esc(n)+'">').join('');render()});
 (async()=>{try{const w=window.claude,db=w&&w.use?await w.use('db'):null;if(!db){FALL=true;render();return}
   db.collection('partidas').onSnapshot(s=>{DB.partidas={};s.docs.forEach(x=>{const v=x.data();DB.partidas[v.id||x.id]=Object.assign({},v,{id:v.id||x.id})});render()},()=>{});
