@@ -825,7 +825,9 @@ const QN={F:'Flex',S:'Solo/Duo',A:'ARAM',N:'Normal'};
 const abs=r=>r?TIERS.indexOf(r.tier)*400+DIVS.indexOf(r.div)*100+num(r.lp):null;
 const rk=a=>{a=Math.max(0,a);const t=Math.min(6,Math.floor(a/400)),d=Math.min(3,Math.floor((a-t*400)/100));return{tier:TIERS[t],div:DIVS[d],lp:Math.round(a-t*400-d*100)}};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
-const ORD=['neresz','romero','pinha','canon'];function ALLC(){return D.contas||{}}
+const ORD=['neresz','romero','romero2','pinha','canon'];function ALLC(){return D.contas||{}}
+/* 2ª conta de alguém (campo pessoa): cartão próprio, mas análises da pessoa juntam as contas */
+const PSN=c=>{const x=Object.values(ALLC()).find(a=>a.nome===c);return (x&&x.pessoa)||c},own=(p,nm)=>p.conta===nm||PSN(p.conta)===nm,PKEYS=()=>KEYS().filter(k=>!(ALLC()[k]||{}).pessoa);
 function MAINOF(nm){const c=Object.values(ALLC()).find(x=>x&&x.nome===nm);return c&&c.main||''}
 function ROTAOF(nm){const c=Object.values(ALLC()).find(x=>x&&x.nome===nm);return c&&c.rota||''}
 function KEYS(){const k=Object.keys(ALLC());return ORD.filter(x=>k.includes(x)).concat(k.filter(x=>!ORD.includes(x)))}
@@ -1085,7 +1087,7 @@ $('plw').addEventListener('click',e=>{const b=e.target.closest('button[data-o]')
 const capD=i=>i>=4?14:8,mgFor=x=>{let m=0;while(need55(m)<x&&m<60)m++;return m};
 const pdlN=(n,p,g,l)=>{const w=Math.ceil(n*p-1e-9);return w*g-(n-w)*l};
 const DSN=['seg','ter','qua','qui','sex','sáb','dom'];
-function dayStats(nm,dk,P){const X=P.filter(p=>p.conta===nm&&gday(p.data,p.hora)===dk&&(p.fila==='F'||p.fila==='S')&&(p.res==='V'||p.res==='D'));const w=X.filter(p=>p.res==='V').length;return{X,w,np:X.length}}
+function dayStats(nm,dk,P){const X=P.filter(p=>own(p,nm)&&gday(p.data,p.hora)===dk&&(p.fila==='F'||p.fila==='S')&&(p.res==='V'||p.res==='D'));const w=X.filter(p=>p.res==='V').length;return{X,w,np:X.length}}
 function replan(k,P){const c=ALLC()[k]||{},nm=c.nome||k,now=gnow(),tk=ymd(now),mon=monOf(now),wk=ymd(mon),arr=planWeek(wk,k),ti=(now.getDay()+6)%7;
   let defW=0;const past={};for(let i=0;i<ti;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const s=dayStats(nm,ymd(d),P),n=arr[i];past[i]={n,w:s.w,np:s.np,goal:need55(n)};defW+=need55(n)-s.w}
   defW=Math.max(0,defW);const extra={},gN=mgFor(defW);let wLeft=defW,gLeft=gN;
@@ -1105,7 +1107,7 @@ const FOCO={JG:['Planeje o 1º clear para terminar perto da rota que você vai g
   SUP:['Sentinela de Controle em toda volta à base.','Disputem o nível 2 na rota (2ª onda).','Visão no rio 1 min antes de cada dragão.','Depois da 1ª torre bot, jogue no mid com o caçador.','Marque os flashes inimigos no chat.','Use a lente para limpar visão antes de objetivos.','Nada de face-check: entre no mato só com visão.'],
   ADC:['Último hit acima de tudo: 70 CS aos 10 min.','Só troque dano quando o suporte iniciar.','Volte à base só com a onda empurrada.','Na luta, bata no que estiver mais perto.','Depois dos 14 min, farme ondas perto do time.','Compre o item principal antes de forçar luta.','Nunca vá para um lado sem visão depois dos 20 min.'],
   TOP:['Controle a onda perto da sua torre quando o caçador inimigo começar no topo.','Avise "sem flash" e onde o caçador inimigo apareceu.','Empurre antes das larvas (8:00) e do arauto (15:00).','Teleporte só para luta certa.','Segure o lado: se vierem 2 em você, o time ganha o outro lado.','Meta de farm: 70 CS aos 10 minutos.','Na luta, entre depois do iniciador.']};
-function roleOf(nm,P){const c={};P.filter(p=>p.conta===nm&&p.rota&&(p.fila==='F'||p.fila==='S')).slice(0,25).forEach(p=>c[p.rota]=(c[p.rota]||0)+1);const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return t?t[0]:(ROTAOF(nm)||'MID')}
+function roleOf(nm,P){const c={};P.filter(p=>own(p,nm)&&p.rota&&(p.fila==='F'||p.fila==='S')).slice(0,25).forEach(p=>c[p.rota]=(c[p.rota]||0)+1);const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return t?t[0]:(ROTAOF(nm)||'MID')}
 function renderMissaoDia(P){const k=AK(),nm=ANM(),now=gnow(),tg=todayGoal(k,P),s=dayStats(nm,ymd(now),P),X=s.X,n=X.length,rl=roleOf(nm,P),pool=POOLM[nm]||[MAINOF(nm)].filter(Boolean);
   const avgD=n?X.reduce((a,p)=>a+num(p.d),0)/n:0,mins=X.reduce((a,p)=>a+num(p.min),0),cpm=mins?X.reduce((a,p)=>a+num(p.cs),0)/mins:0,vpm=mins?X.reduce((a,p)=>a+num(p.vs),0)/mins:0,inP=X.filter(p=>pool.includes(p.campeao)).length;
   const it=(t,d,st)=>'<div class="mdi '+(st===1?'ok':st===0?'no':'')+'"><span class="ic">'+(st===1?'✓':st===0?'✗':'•')+'</span><div><b>'+t+'</b><small>'+d+'</small></div></div>';
@@ -1214,7 +1216,7 @@ let _gm=null,_gmP=null;function mates(p,P){if(_gmP!==P){_gmP=P;_gm={};P.forEach(
 /* ---------- HOJE ---------- */
 function renderHoje(C,P){const now=gnow(),tk=ymd(now),s=agStatus();
   $('hojeS').textContent=DNM[now.getDay()]+' '+fdd(now)+(s?(s.live?' · sessão agora, até '+(s.b[1]==='24:00'?'0h':s.b[1]):' · próxima sessão: '+(s.day===0?'hoje':s.day===1?'amanhã':DNM[s.at.getDay()])+' às '+s.b[0]):'');
-  $('hoje').innerHTML=KEYS().map(k=>{const c=C[k]||{},nm=c.nome||k,r=c.flex,tg=todayGoal(k,P),st=dayStats(nm,tk,P),w=st.w,lo=st.np-w,goal=tg.goal,n=tg.n;let L=st.X.slice().sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),strk=0;for(const p of L){if(p.res==='D')strk++;else break}
+  $('hoje').innerHTML=PKEYS().map(k=>{const c=C[k]||{},nm=c.nome||k,r=c.flex,tg=todayGoal(k,P),st=dayStats(nm,tk,P),w=st.w,lo=st.np-w,goal=tg.goal,n=tg.n;let L=st.X.slice().sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),strk=0;for(const p of L){if(p.res==='D')strk++;else break}
     let stt,cls='';if(!n){stt='Folga hoje';cls='off'}else if(w>=goal){stt='✅ Meta batida — pode sair';cls='ok'}else if(strk>=2){stt='⏸ Pausa de 15 min';cls='no'}else stt=(goal-w===1?'Falta 1 vitória':'Faltam '+(goal-w)+' vitórias');
     const pool=POOLM[nm]||[MAINOF(nm)].filter(Boolean),bc=bestChamp(nm,P),pick=bc?bc.c:(pool[0]||''),pend=tg.ex.g?'<span class="hp">+'+tg.ex.g+' jogos de reposição hoje</span>':(tg.r.defW?'<span class="hp">Pendência: '+tg.r.defW+(tg.r.defW>1?' vitórias':' vitória')+' no fim de semana</span>':'');
     const pips=n?[...Array(goal)].map((_,i)=>'<i class="'+(i<w?'on':'')+'"></i>').join(''):'';
@@ -1224,7 +1226,7 @@ $('hoje').addEventListener('click',e=>{const c=e.target.closest('[data-v]');if(c
 
 /* ---------- placar entre os três ---------- */
 function renderPlacar(C,P){const now=gnow(),mon=monOf(now),ti=(now.getDay()+6)%7;
-  const R=KEYS().map(k=>{const c=C[k]||{},nm=c.nome||k,arr=planWeek(ymd(mon),k);let pts=0,dm=0,wins=0,games=0,madr=0,inP=0,best=0;const pool=POOLM[nm]||[MAINOF(nm)];
+  const R=PKEYS().map(k=>{const c=C[k]||{},nm=c.nome||k,arr=planWeek(ymd(mon),k);let pts=0,dm=0,wins=0,games=0,madr=0,inP=0,best=0;const pool=POOLM[nm]||[MAINOF(nm)];
     for(let i=0;i<=ti;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const s=dayStats(nm,ymd(d),P),n=arr[i];wins+=s.w;games+=s.np;s.X.forEach(p=>{if(hm(p.hora)<360)madr++;if(pool.includes(p.campeao))inP++;const v=kd(p.k,p.d,p.a);if(v>best)best=v});if(n&&s.w>=need55(n))dm++}
     let streak=0;for(let i=1;i<60;i++){const d=new Date(now);d.setDate(now.getDate()-i);const n=planDay(k,d),s=dayStats(nm,ymd(d),P);if(!n)continue;if(s.w>=need55(n))streak++;else break}
     {const s=dayStats(nm,ymd(now),P),n=planDay(k,now);if(n&&s.w>=need55(n))streak++}
@@ -1268,12 +1270,12 @@ const CTXT={engage:['muita iniciação','Joguem espalhados, sem agrupar em mato 
 const DR={en:['','','','',''],f:'trio',bq:'time'};
 /* bans pelas dificuldades: inimigo na sua rota pesa 2, vitória contra ele desconta */
 const BR5=['TOP','JG','MID','ADC','SUP'];
-function banPl(nm,P){const s={};P.forEach(p=>{if(p.conta!==nm||!RK(p)||!(p.inimigos||[]).length)return;p.inimigos.forEach((e,i)=>{if(!e)return;const x=s[e]=s[e]||{c:e,l:0,w:0,n:0,ln:0,lr:0},lane=BR5[i]===p.rota,wt=lane?2:1;x.n++;if(lane)x.ln++;if(p.res==='D'){x.l+=wt;x.lr++}else x.w+=wt})});
+function banPl(nm,P){const s={};P.forEach(p=>{if(!own(p,nm)||!RK(p)||!(p.inimigos||[]).length)return;p.inimigos.forEach((e,i)=>{if(!e)return;const x=s[e]=s[e]||{c:e,l:0,w:0,n:0,ln:0,lr:0},lane=BR5[i]===p.rota,wt=lane?2:1;x.n++;if(lane)x.ln++;if(p.res==='D'){x.l+=wt;x.lr++}else x.w+=wt})});
   return Object.values(s).filter(x=>x.lr>=2).map(x=>Object.assign(x,{sc:x.l-.6*x.w,why:'perdeu '+x.lr+' de '+x.n+(x.ln?' · '+x.ln+'× na rota':'')})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||b.lr-a.lr)}
 function banTime(P){const G={};P.forEach(p=>{if(RK(p)&&(p.inimigos||[]).length){const k=p.data+'T'+p.hora;if(!G[k])G[k]=p}});const s={};
   Object.values(G).forEach(p=>p.inimigos.forEach(e=>{if(!e)return;const x=s[e]=s[e]||{c:e,l:0,w:0};if(p.res==='D')x.l++;else x.w++}));
   return {n:Object.keys(G).length,L:Object.values(s).filter(x=>x.l>=2).map(x=>Object.assign(x,{sc:x.l-.6*x.w,why:'o time perdeu '+x.l+' de '+(x.l+x.w)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||b.l-a.l)}}
-function banSug(){const P=partidas(),T=banTime(P),nomes=KEYS().map(k=>(ALLC()[k]||{}).nome||k),per={};nomes.forEach(n=>per[n]=banPl(n,P));
+function banSug(){const P=partidas(),T=banTime(P),nomes=anNomes(),per={};nomes.forEach(n=>per[n]=banPl(n,P));
   const tk=new Set(),mix=[];nomes.forEach(n=>{const x=per[n].find(b=>!tk.has(b.c));if(x){tk.add(x.c);mix.push({c:x.c,who:n,why:x.why})}});
   T.L.forEach(x=>{if(mix.length<5&&!tk.has(x.c)){tk.add(x.c);mix.push({c:x.c,who:'Time',why:x.why})}});
   return {mix,per,n:T.n,nomes}}
@@ -1374,13 +1376,13 @@ function renderSplash(P){const el=$('splash');if(!el)return;const t=document.bod
 /* ---------- grupos (jogando juntos) ---------- */
 let GRP=null;try{GRP=JSON.parse(localStorage.getItem('escalada_grupo')||'null')}catch(e){}
 const SN=n=>n==='The Lord Pinha'?'Pinha':n;
-function allNames(){const C=ALLC();return Object.keys(D.contas||{}).map(k=>(C[k]||{}).nome||k)}
+function allNames(){const C=ALLC();return PKEYS().map(k=>(C[k]||{}).nome||k)}
 function grp(){const A=allNames();let g=(Array.isArray(GRP)?GRP:[]).filter(n=>A.includes(n));if(g.length<2)g=A.slice(0,3);return g}
 let _ts=null,_tsP=null;function tsMap(P){if(_tsP!==P){_tsP=P;_ts={};P.forEach(x=>{if(!RK(x))return;const k=x.data+'T'+x.hora;(_ts[k]=_ts[k]||[]).push(x)})}return _ts}
 const tsOf=(p,P)=>tsMap(P)[p.data+'T'+p.hora]||[p];
-const compOf=(p,P)=>[...new Set(tsOf(p,P).map(x=>x.conta))].sort();
-function grpGames(P,names){const s=names.slice().sort().join('|');return P.filter(p=>RK(p)&&p.conta===names[0]&&compOf(p,P).join('|')===s)}
-const gLab=g=>g.length>=3&&g.length===allNames().length?'Trio':g.map(SN).join(' + ');
+const compOf=(p,P)=>[...new Set(tsOf(p,P).map(x=>PSN(x.conta)))].sort();
+function grpGames(P,names){const s=names.slice().sort().join('|');return P.filter(p=>RK(p)&&own(p,names[0])&&compOf(p,P).join('|')===s)}
+const gLab=g=>g.length>=3&&g.length===allNames().length?'Todos':g.map(SN).join(' + ');
 const f1=x=>(Math.round(x*10)/10).toString().replace('.',',');
 const dm=p=>p.data.slice(8)+'/'+p.data.slice(5,7)+' '+p.hora.replace(':','h');
 
@@ -1428,7 +1430,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 
 /* ---------- jogando juntos ---------- */
 function renderJuntos(P){const el=$('juntos');if(!el)return;const A=allNames(),g=grp(),M=tsMap(P),st={};
-  Object.values(M).forEach(L=>{const c=[...new Set(L.map(x=>x.conta))].filter(n=>A.includes(n)).sort();if(!c.length)return;const k=c.join('|');st[k]=st[k]||{n:0,w:0};st[k].n++;if(L[0].res==='V')st[k].w++});
+  Object.values(M).forEach(L=>{const c=[...new Set(L.map(x=>PSN(x.conta)))].filter(n=>A.includes(n)).sort();if(!c.length)return;const k=c.join('|');st[k]=st[k]||{n:0,w:0};st[k].n++;if(L[0].res==='V')st[k].w++});
   const subs=[];const rec=(i,cur)=>{if(i===A.length){if(cur.length)subs.push(cur.slice());return}cur.push(A[i]);rec(i+1,cur);cur.pop();rec(i+1,cur)};rec(0,[]);
   const lab=c=>c.length===1?SN(c[0])+' sozinho':gLab(c),gk=g.slice().sort().join('|');
   const rows=subs.sort((a,b)=>a.length-b.length).map(c=>{const k=c.slice().sort().join('|'),v=st[k]||{n:0,w:0};return {c,k,v}}).filter(x=>x.v.n);
@@ -1512,7 +1514,7 @@ function pStats(L){const n=L.length,sum=f=>L.reduce((s,p)=>s+(f(p)||0),0),Lm=L.f
 /* ---------- evolução e análise ---------- */
 const AN={t:'rotas'},RLS=['TOP','JG','MID','ADC','SUP'],RLN={TOP:'Topo',JG:'Selva',MID:'Meio',ADC:'Atirador',SUP:'Suporte'};
 const VMETA={SUP:{wd:1,cw:4},JG:{wd:.45,cw:2},TOP:{wd:.35,cw:1},MID:{wd:.35,cw:1},ADC:{wd:.3,cw:1}};
-const anNomes=()=>KEYS().map(k=>(ALLC()[k]||{}).nome||k),pc=v=>v==null?'–':Math.round(v*100)+'%';
+const anNomes=()=>PKEYS().map(k=>(ALLC()[k]||{}).nome||k),pc=v=>v==null?'–':Math.round(v*100)+'%';
 function anSt(L){const n=L.length,w=L.filter(p=>p.res==='V').length,T=L.filter(p=>p.tk),O=L.filter(p=>p.op),V=L.filter(p=>p.wd!=null&&p.min),C=L.filter(p=>p.cw!=null),m=V.reduce((s,p)=>s+num(p.min),0)||1,dd=L.reduce((s,p)=>s+num(p.d),0);
   return{n,w,wr:n?w/n:null,dpg:n?dd/n:null,kda:L.reduce((s,p)=>s+num(p.k)+num(p.a),0)/Math.max(1,dd),kp:T.length?T.reduce((s,p)=>s+(num(p.k)+num(p.a))/p.tk,0)/T.length:null,op:O.length?O.reduce((s,p)=>s+num(p.op),0)/O.length:null,wdm:V.length?V.reduce((s,p)=>s+num(p.wd),0)/m:null,cw:C.length?C.reduce((s,p)=>s+num(p.cw),0)/C.length:null}}
 /* nota da rota: vitórias, participação, visão, mortes, nota op.gg e KDA; poucos jogos puxam a nota para a média */
@@ -1520,26 +1522,26 @@ function anRole(L,r){const x=anSt(L);if(!x.n)return null;const cl=v=>Math.max(0,
   const c={wr:(x.w+3)/(x.n+6),kp:x.kp==null?null:cl(x.kp/((KPT[r]||50)/100)/1.2),vis:x.wdm==null?null:cl((Math.min(1.3,x.wdm/mt.wd)+Math.min(1.3,(x.cw||0)/mt.cw))/2/1.2),d:cl((9-x.dpg)/6),op:x.op==null?null:cl((x.op-3)/4),kda:cl(x.kda/4)};
   const W=S?{wr:.22,kp:.18,vis:.25,d:.10,op:.15,kda:.10}:{wr:.30,kp:.15,vis:.12,d:.15,op:.18,kda:.10};let tw=0,sm=0;Object.keys(c).forEach(k=>{if(c[k]!=null){tw+=W[k];sm+=c[k]*W[k]}});
   const raw=sm/tw,sc=(x.n*raw+8*.45)/(x.n+8);return Object.assign(x,{sc,nota:Math.round(sc*100)})}
-function anRotas(P,N){const S={};N.forEach(nm=>RLS.forEach(r=>{S[nm+'|'+r]=anRole(P.filter(p=>p.conta===nm&&p.rota===r),r)}));const sc=(nm,r)=>{const x=S[nm+'|'+r];return !x?.2:x.n>=3?x.sc:x.sc*.8};
+function anRotas(P,N){const S={};N.forEach(nm=>RLS.forEach(r=>{S[nm+'|'+r]=anRole(P.filter(p=>own(p,nm)&&p.rota===r),r)}));const sc=(nm,r)=>{const x=S[nm+'|'+r];return !x?.2:x.n>=3?x.sc:x.sc*.8};
   let best=null;const go=(i,used,acc,tot)=>{if(i===N.length){if(!best||tot>best.tot)best={acc:acc.slice(),tot};return}RLS.forEach(r=>{if(used.has(r))return;used.add(r);acc.push(r);go(i+1,used,acc,tot+sc(N[i],r));acc.pop();used.delete(r)})};go(0,new Set(),[],0);
   const form=RLS.map(r=>{const i=best?best.acc.indexOf(r):-1;return '<span class="anF"><small>'+RLN[r]+'</small><b>'+(i<0?'5º jogador':esc(SN(N[i])))+'</b></span>'}).join('');
   const rows=RLS.map(r=>{const L=N.map(nm=>({nm,x:S[nm+'|'+r]})).filter(o=>o.x).sort((a,b)=>((b.x.n>=3)-(a.x.n>=3))||(b.x.sc-a.x.sc));
     return '<div class="anR"><h4>'+RLN[r]+'</h4>'+(L.length?L.map((o,i)=>{const cr=!i&&o.x.n>=3;return '<div class="anL'+(cr?' top':'')+'"><b>'+(cr?'👑 ':'')+esc(SN(o.nm))+'</b><span class="num anNt">'+o.x.nota+'</span><span class="mute">'+o.x.w+' de '+o.x.n+' ('+pc(o.x.wr)+') · '+dec(o.x.dpg,1)+' mortes · KDA '+dec(o.x.kda,1)+'</span><span class="mute">participação '+pc(o.x.kp)+' · sentinelas '+(o.x.wdm!=null?dec(o.x.wdm,2)+'/min':'–')+' · controle '+(o.x.cw!=null?dec(o.x.cw,1):'–')+(o.x.op!=null?' · op.gg '+dec(o.x.op,1):'')+'</span>'+(o.x.n<8?'<i class="anA">'+(o.x.n<3?'menos de 3 jogos: fora da disputa':'poucos jogos')+'</i>':'')+'</div>'}).join(''):'<div class="mute">Ninguém jogou</div>')+'</div>'}).join('');
   return '<div class="anFm"><div class="mute">Formação sugerida pelos números</div><div class="anFs">'+form+'</div></div><div class="anG">'+rows+'</div><p class="mute anN">O número ao lado do nome é a nota da rota (0 a 100): vitórias, participação nos abates, visão (sentinelas e de controle), mortes, nota do op.gg e KDA. No suporte, visão e participação pesam mais. Com poucos jogos a nota fica perto da média, e com menos de 3 jogos ninguém leva a coroa.</p>'}
 function anVisao(P,N){const lim=ymd(new Date(gnow()-6*864e5));
-  const R=N.map(nm=>{const L=P.filter(p=>p.conta===nm),W=L.filter(p=>gday(p.data,p.hora)>=lim),r=roleOf(nm,P),mt=VMETA[r]||VMETA.MID,a=anSt(L),b=anSt(W),ix=(a.wdm||0)+(a.cw||0)/10,R2=anSt(L.filter(p=>p.rota===r)),ok=R2.wdm!=null&&R2.wdm>=mt.wd&&(R2.cw||0)>=mt.cw;return{nm,r,mt,a,b,ix,ok,R2}}).sort((x,y)=>y.ix-x.ix);
+  const R=N.map(nm=>{const L=P.filter(p=>own(p,nm)),W=L.filter(p=>gday(p.data,p.hora)>=lim),r=roleOf(nm,P),mt=VMETA[r]||VMETA.MID,a=anSt(L),b=anSt(W),ix=(a.wdm||0)+(a.cw||0)/10,R2=anSt(L.filter(p=>p.rota===r)),ok=R2.wdm!=null&&R2.wdm>=mt.wd&&(R2.cw||0)>=mt.cw;return{nm,r,mt,a,b,ix,ok,R2}}).sort((x,y)=>y.ix-x.ix);
   const top=R.length?R[0].ix||1:1;
   return '<div class="anV">'+R.map((x,i)=>'<div class="anVr"><span class="anP">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><div><b>'+esc(SN(x.nm))+'</b> <small class="mute">como '+RLN[x.r].toLowerCase()+': '+(x.R2.wdm!=null?dec(x.R2.wdm,2):'–')+'/min e '+(x.R2.cw!=null?dec(x.R2.cw,1):'–')+' de controle · '+(x.ok?'<span class="vOk">✓ bate a meta</span>':'<span class="vNo">abaixo da meta</span>')+'</small><div class="anBar"><i style="width:'+Math.round(x.ix/top*100)+'%"></i></div></div><div class="num anVn"><span>'+(x.a.wdm!=null?dec(x.a.wdm,2):'–')+'<small> sentinelas/min · meta '+dec(x.mt.wd,2)+'</small></span><span>'+(x.a.cw!=null?dec(x.a.cw,1):'–')+'<small> de controle/jogo · meta '+x.mt.cw+'</small></span>'+(x.b.n?'<span class="mute">7 dias: '+(x.b.wdm!=null?dec(x.b.wdm,2):'–')+' e '+(x.b.cw!=null?dec(x.b.cw,1):'–')+'</span>':'')+'</div></div>').join('')+'</div><p class="mute anN">A ordem é pela visão colocada no mapa em todas as partidas: sentinelas por minuto mais as de controle compradas (cada 10 de controle valem 1 sentinela/min). A barra compara com o 1º. A meta é conferida só nas partidas da rota principal de cada um. O op.gg não informa sentinelas destruídas nem o placar de visão, por isso eles ficam de fora.</p>'}
 function anSpark(v){if(v.length<3)return '';const w=110,h=26,mn=Math.min(...v,3),mx=Math.max(...v,7),pt=v.map((y,i)=>(i/(v.length-1)*w).toFixed(1)+','+(h-3-(y-mn)/(mx-mn||1)*(h-6)).toFixed(1)).join(' ');return '<svg class="anS" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="nota op.gg nas últimas partidas"><polyline points="'+pt+'" fill="none" stroke="#0ac8b9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
 function anEvo(P,N){const M=[['wr','Vitórias',v=>pc(v),1,.03],['dpg','Mortes/jogo',v=>dec(v,1),-1,.3],['kp','Participação',v=>pc(v),1,.03],['wdm','Sentinelas/min',v=>dec(v,2),1,.03],['op','Nota op.gg',v=>dec(v,1),1,.2]];
-  return N.map(nm=>{const L=P.filter(p=>p.conta===nm);if(L.length<6)return '';const k=Math.min(10,Math.floor(L.length/2)),a=anSt(L.slice(0,k)),b=anSt(L.slice(k,2*k));
+  return N.map(nm=>{const L=P.filter(p=>own(p,nm));if(L.length<6)return '';const k=Math.min(10,Math.floor(L.length/2)),a=anSt(L.slice(0,k)),b=anSt(L.slice(k,2*k));
     return '<div class="anE"><div class="anEh"><b>'+esc(SN(nm))+'</b><span class="mute">últimas '+k+' partidas × as '+k+' anteriores</span>'+anSpark(L.slice(0,20).reverse().map(p=>p.op).filter(v=>v))+'</div><div class="anEg">'+M.map(([f,l,fm,dir,th])=>{const x=a[f],y=b[f];let ar='';if(x!=null&&y!=null){const d=(x-y)*dir;ar=d>th?'<i class="aU">▲</i>':d<-th?'<i class="aD">▼</i>':'<i class="mute">=</i>'}
       return '<div><small class="mute">'+l+'</small><b class="num">'+(x==null?'–':fm(x))+' '+ar+'</b><small class="mute num">antes '+(y==null?'–':fm(y))+'</small></div>'}).join('')+'</div></div>'}).join('')+'<p class="mute anN">▲ melhorou · ▼ piorou (em mortes, menos é melhor). A linha mostra a nota op.gg das últimas 20 partidas.</p>'}
 function anPerde(P,N){const FS={cedo:'no começo',meio:'no meio do jogo',fim:'no fim'},TIP={cedo:'As derrotas vêm rápido: segurem os primeiros 15 min, com visão no rio e sem luta longe do caçador.',meio:'O jogo vira entre 25 e 32 min: decidam juntos o 3º e o 4º dragão e o barão, com sentinela de controle 1 min antes.',fim:'O jogo escapa no fim: depois dos 30 min ninguém anda sozinho; agrupem com visão para barão e dragão.'};
   const ABRE={SUP:'nos 3 primeiros minutos fique com o atirador e ponha sentinela no rio',JG:'comece pelo lado da rota que tem controle de grupo e não invada sem visão',ADC:'farme seguro até o 2º item e não troque sem o suporte',TOP:'não troque dano sem sentinela no rio',MID:'não troque dano sem sentinela nos dois lados do rio'};
   const fase=(c,m,l)=>c>=l&&c>=m?'cedo':l>=m?'fim':'meio',seg=(a,n,c,t)=>a?'<i class="'+c+'" style="flex:'+a+'" title="'+t+': '+a+'">'+(a/n>=.12?a:'')+'</i>':'';
   let tc=0,tm=0,tl=0;
-  const cards=N.map(nm=>{const L=P.filter(p=>p.conta===nm&&p.res==='D');if(L.length<3)return '';const n=L.length,cur=L.filter(p=>num(p.min)<25).length,lon=L.filter(p=>num(p.min)>32).length,mid=n-cur-lon,U=L.filter(p=>p.us&&p.en),r=roleOf(nm,P);tc+=cur;tm+=mid;tl+=lon;
+  const cards=N.map(nm=>{const L=P.filter(p=>own(p,nm)&&p.res==='D');if(L.length<3)return '';const n=L.length,cur=L.filter(p=>num(p.min)<25).length,lon=L.filter(p=>num(p.min)>32).length,mid=n-cur-lon,U=L.filter(p=>p.us&&p.en),r=roleOf(nm,P);tc+=cur;tm+=mid;tl+=lon;
     const fb=U.length?Math.round(U.filter(p=>!p.us[0]).length/U.length*100):null,dr=U.length?Math.round(U.filter(p=>p.us[3]<p.en[3]).length/U.length*100):null,dpl=L.reduce((s,p)=>s+num(p.d),0)/n,f=fase(cur,mid,lon);
     const cand=[];if(fb!=null)cand.push([fb/100,'O inimigo abre o placar em '+fb+'% das suas derrotas: '+(ABRE[r]||ABRE.MID)+'.']);if(dr!=null)cand.push([dr/100,'Em '+dr+'% das derrotas vocês ficaram com menos dragões: chegue ao dragão 1 min antes, com sentinela de controle.']);cand.push([Math.min(1,dpl/10),'São '+dec(dpl,1)+' mortes por derrota: depois de morrer 2 vezes, jogue junto do time até o próximo objetivo.']);
     const tip=cand.sort((a,b)=>b[0]-a[0])[0][1],hot=v=>v!=null&&v>=75?' hot':'';
@@ -1550,7 +1552,7 @@ function anPerde(P,N){const FS={cedo:'no começo',meio:'no meio do jogo',fim:'no
   const tt=tc+tm+tl;if(!tt)return '<p class="mute">Ainda não há derrotas suficientes.</p>';const tf=fase(tc,tm,tl),mx=Math.max(tc,tm,tl);
   return '<div class="lpTop"><div><b>Time</b> <span class="mute">'+tt+' derrotas</span><div class="lpTxt">'+Math.round(mx/tt*100)+'% delas acontecem '+(tf==='cedo'?'antes dos 25 min':tf==='fim'?'depois dos 32 min':'entre 25 e 32 min')+'. '+TIP[tf]+'</div></div><div class="lpLg"><span><i class="c1"></i>até 25 min</span><span><i class="c2"></i>25 a 32 min</span><span><i class="c3"></i>mais de 32 min</span></div></div><div class="lpG">'+cards+'</div>'}
 function anRank(P,N){const lim=ymd(new Date(gnow()-6*864e5)),M=D.metas;
-  const R=N.map(nm=>{const L=P.filter(p=>p.conta===nm&&gday(p.data,p.hora)>=lim);if(!L.length)return null;const x=anSt(L),r=roleOf(nm,P),mt=VMETA[r]||VMETA.MID;
+  const R=N.map(nm=>{const L=P.filter(p=>own(p,nm)&&gday(p.data,p.hora)>=lim);if(!L.length)return null;const x=anSt(L),r=roleOf(nm,P),mt=VMETA[r]||VMETA.MID;
     const cW=x.wr,cM=Math.max(0,Math.min(1,(9-x.dpg)/6)),cK=x.kp==null?.5:Math.min(1,x.kp/((KPT[r]||50)/100)),cV=x.wdm==null?.5:(Math.min(1,x.wdm/mt.wd)+Math.min(1,(x.cw||0)/mt.cw))/2;
     let mo=0,mn=0;if(M&&M.jog&&M.jog[nm])M.jog[nm].forEach(m=>{const [o,t]=mtConta(m,L.filter(p=>gday(p.data,p.hora)>=M.desde));mo+=o;mn+=t});
     const parts=[['vitórias',cW,.35],['mortes',cM,.2],['participação',cK,.15],['visão',cV,.15]].concat(mn?[['metas',mo/mn,.15]]:[]),tw=parts.reduce((s,q)=>s+q[2],0),nota=Math.round(100*parts.reduce((s,q)=>s+q[1]*q[2],0)/tw),so=parts.slice().sort((a,b)=>b[1]-a[1]);
@@ -1571,7 +1573,7 @@ function mtConta(m,L){if(m.t==='stop'){let ok=0,n=0;const by={};L.forEach(p=>{co
 function renderMetas(){const M=D.metas,el=$('mtB');if($('mtD'))$('mtD').hidden=!M;if(!el||!M)return;
   const P=partidas().filter(RK),hoje=ymd(gnow()),ini=(()=>{const d=gnow();d.setDate(d.getDate()-6);const k=ymd(d);return k<M.desde?M.desde:k})();
   let cOk=0,cN=0;
-  const rows=Object.keys(M.jog).map(nm=>{const mine=P.filter(p=>p.conta===nm),H=mine.filter(p=>gday(p.data,p.hora)===hoje),S=mine.filter(p=>{const g=gday(p.data,p.hora);return g>=ini&&g<=hoje});
+  const rows=Object.keys(M.jog).map(nm=>{const mine=P.filter(p=>own(p,nm)),H=mine.filter(p=>gday(p.data,p.hora)===hoje),S=mine.filter(p=>{const g=gday(p.data,p.hora);return g>=ini&&g<=hoje});
     return '<div class="mtP" style="--c:'+(FBCOL[SN(nm)==='Neresz'?'Neres':SN(nm)]||'#c8aa6e')+'"><b>'+esc(SN(nm))+'</b>'+M.jog[nm].map(m=>{const [ho,hn]=mtConta(m,H),[so,sn]=mtConta(m,S);if(hn){cN++;if(ho===hn)cOk++}
       const ic=!hn?'<i class="mtI n" aria-label="sem partidas hoje">·</i>':ho===hn?'<i class="mtI ok" aria-label="cumpriu hoje">✓</i>':'<i class="mtI no" aria-label="não cumpriu hoje">✗</i>';
       return '<div class="mtL">'+ic+'<span>'+esc(MTX(m))+'</span><span class="mute num">'+(hn?'hoje '+ho+'/'+hn:'')+(sn&&sn!==hn?(hn?' · ':'')+'semana '+so+'/'+sn:'')+'</span></div>'}).join('')+'</div>'}).join('');
@@ -1812,7 +1814,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='habIn'){const
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='habIn'){const k=habKey(e.target.value);if(k&&HAB.c[k].n===e.target.value){HS.c=k;HS.a='Q';e.target.value='';renderHab()}}});
 
 function renderSums(C,P){const sum={};try{const k=AK(),nm=ANM();
-  {const L=[];KEYS().forEach(x=>{const r=replan(x,P),n=(C[x]||{}).nome||x;if(r.defW)L.push((n==='The Lord Pinha'?'Pinha':n)+' '+r.defW+'V')});sum.agenda=L.length?'pendência: '+L.join(' · '):'sem pendência'}
+  {const L=[];PKEYS().forEach(x=>{const r=replan(x,P),n=(C[x]||{}).nome||x;if(r.defW)L.push((n==='The Lord Pinha'?'Pinha':n)+' '+r.defW+'V')});sum.agenda=L.length?'pendência: '+L.join(' · '):'sem pendência'}
   {const b=$('placar')&&$('placar').querySelector('.plR b');sum.missoes=b?b.textContent+' lidera o placar':''}
   {const c=C[k]||{},r=c.flex,a0=r?abs(r):800,cf=cfg(),d=projDate(k,a0,.55,cf.flex.ganho,cf.flex.perda);sum.escalada=d?'Ouro previsto '+fdd(d):(r&&a0>=1200?'já é Ouro':'')}
   {const e=$('metaReq');sum.metaprog=e?e.textContent.trim().slice(0,40):''}
@@ -1826,7 +1828,7 @@ function renderSums(C,P){const sum={};try{const k=AK(),nm=ANM();
  document.querySelectorAll('.sh .sum[data-s]').forEach(x=>{x.textContent=sum[x.dataset.s]||''})}
 
 function renderDayMeta(P){const now=gnow(),tk=ymd(now),cf=cfg(),g=cf.flex.ganho,l=cf.flex.perda;
-  const rows=KEYS().map(k=>{const c=ALLC()[k]||{},nm=c.nome||k,X=P.filter(p=>p.conta===nm&&gday(p.data,p.hora)===tk&&(p.fila==='F'||p.fila==='S')&&(p.res==='V'||p.res==='D'));
+  const rows=PKEYS().map(k=>{const c=ALLC()[k]||{},nm=c.nome||k,X=P.filter(p=>own(p,nm)&&gday(p.data,p.hora)===tk&&(p.fila==='F'||p.fila==='S')&&(p.res==='V'||p.res==='D'));
     const w=X.filter(p=>p.res==='V').length,lo=X.length-w,np=X.length,tg0=todayGoal(k,P),pl=tg0.n,n=pl||np,goal=pl?tg0.goal:need55(np),pct=np?Math.round(w/np*100):0,pdl=w*g-lo*l,pd=(pdl>0?'+':'')+pdl+' PDL';let cls='go',txt;
     if(!n){txt='<b>Folga hoje</b><br><span class="mute">Marcado na agenda da semana.</span>';cls=''}
     else if(w>=goal){txt='<b>✅ Meta batida — pode sair</b><br><span class="mute">'+w+'V '+lo+'D ('+pct+'%) · '+pd+'. Quer seguir? Só enquanto ficar em 55% ou mais.</span>';cls='ok'}
@@ -1841,7 +1843,7 @@ const hOut=v=>v==='24:00'?'00:00':v,hIn=v=>v==='00:00'?'24:00':v;
 function hoursOf(wk){const e=PLN[wk]&&PLN[wk]._h;return e&&Array.isArray(e.h)&&e.h.length===7?e.h:[null,null,null,null,null,null,null]}
 function BL(d){const h=hoursOf(ymd(monOf(d)))[(d.getDay()+6)%7];return h&&h[0]&&h[1]?[[h[0],h[1],0,0]]:AG[d.getDay()]}
 function renderAgenda(P){renderDayMeta(P);renderBoard(contas(),P);renderAgNow()}
-function renderBoard(C,P){const base=monOf(gnow());base.setDate(base.getDate()+7*planOff);const wk=ymd(base),tk=ymd(gnow()),cf=cfg(),g=cf.flex.ganho,l=cf.flex.perda,K=KEYS(),H=hoursOf(wk);
+function renderBoard(C,P){const base=monOf(gnow());base.setDate(base.getDate()+7*planOff);const wk=ymd(base),tk=ymd(gnow()),cf=cfg(),g=cf.flex.ganho,l=cf.flex.perda,K=PKEYS(),H=hoursOf(wk);
   const RP={};K.forEach(k=>RP[k]=planOff===0?replan(k,P):null);
   const NM=k=>(C[k]||{}).nome||k,short=n=>n==='The Lord Pinha'?'Pinha':n;
   /* juntos: winrate por companhia (todas as ranqueadas acompanhadas) */
