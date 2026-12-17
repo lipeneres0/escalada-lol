@@ -1668,8 +1668,8 @@ function anRank(P,N){const lim=ymd(new Date(gnow()-6*864e5)),M=D.metas;
     return{nm,n:L.length,nota,best:so[0][0],worst:so[so.length-1][0]}}).filter(Boolean).sort((a,b)=>b.nota-a.nota);
   if(!R.length)return '<p class="mute">Ninguém jogou nos últimos 7 dias.</p>';
   return R.map((x,i)=>'<div class="anK"><span class="anP">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><b>'+esc(SN(x.nm))+'</b><span class="anKn num">'+x.nota+'</span><span class="mute">'+x.n+' jogos · forte em '+x.best+' · melhorar '+x.worst+'</span></div>').join('')+'<p class="mute anN">Nota de 0 a 100 nos últimos 7 dias: vitórias 35%, mortes 20%, participação 15%, visão 15% e metas 15%.</p>'}
-function renderAna(){const el=$('ana');if(!el)return;const P=partidas().filter(RK),N=anNomes(),T=[['rotas','Melhor por rota'],['lane','Fase de rotas'],['visao','Visão'],['evo','Evolução'],['perde','Onde perde'],['rank','Ranking da semana']];
-  let b='';try{b=AN.t==='lane'?anLane(P,N):AN.t==='visao'?anVisao(P,N):AN.t==='evo'?anEvo(P,N):AN.t==='perde'?anPerde(P,N):AN.t==='rank'?anRank(P,N):anRotas(P,N)}catch(e){console.error(e);b='<p class="mute">Não deu para calcular agora.</p>'}
+function renderAna(){const el=$('ana');if(!el)return;const P=partidas().filter(RK),N=anNomes(),T=[['rotas','Melhor por rota'],['lane','Fase de rotas'],['rota10','Rota aos 10 min'],['visao','Visão'],['mapa','Mapa de calor'],['evo','Evolução'],['perde','Onde perde'],['rank','Ranking da semana']];
+  let b='';try{b=AN.t==='mapa'?(typeof anMapa==='function'?anMapa(P,N):'<p class="mute">Em construção.</p>'):AN.t==='rota10'?(typeof anRota10==='function'?anRota10(P,N):'<p class="mute">Em construção.</p>'):AN.t==='lane'?anLane(P,N):AN.t==='visao'?anVisao(P,N):AN.t==='evo'?anEvo(P,N):AN.t==='perde'?anPerde(P,N):AN.t==='rank'?anRank(P,N):anRotas(P,N)}catch(e){console.error(e);b='<p class="mute">Não deu para calcular agora.</p>'}
   el.innerHTML='<div class="tabs anTb" id="anT">'+T.map(([k,l])=>'<button data-an="'+k+'" aria-pressed="'+(AN.t===k)+'">'+l+'</button>').join('')+'</div><div class="anB">'+b+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#anT button[data-an]');if(!b)return;AN.t=b.dataset.an;renderAna()});
 /* ---------- metas do técnico ---------- */
@@ -2020,7 +2020,7 @@ function renderCoach(P){const nm=ANM(),T=P.filter(p=>p.conta===nm&&(p.fila==='F'
 
 function renderTabs(C){if(V!=='dupla'&&!C[V])V=KEYS()[0]||'neresz';$('vTabs').innerHTML=KEYS().map(k=>'<button data-v="'+esc(k)+'" aria-pressed="'+(V===k)+'">'+esc((C[k]||{}).nome||k)+'</button>').join('')+'<button data-v="dupla" aria-pressed="'+(V==='dupla')+'">Juntos</button>'}
 /* ---------- render ---------- */
-let RQ=0;function render(){if(RQ)return;RQ=requestAnimationFrame(()=>{RQ=0;render0()})}
+let RQ=0;function render(){if(RQ)return;RQ=requestAnimationFrame(()=>{RQ=0;TLX=null;render0()})}
 function render0(){const C=contas(),P=partidas();renderTabs(C);renderPlayers(C,P);renderStage(C);renderCoach(P);renderHoje(C,P);renderClimb(C,P);renderProj(C,P);renderAgenda(P);renderMissoes(C,P);renderMissaoDia(P);renderMeta(C,P);renderRecent(P);renderEvo(C,P);renderAnalise(P);renderRaioX(C,P);renderDiag(C,P);renderPoolRv(C,P);renderPick(C,P);renderHist(P);renderChamps(C,P);renderPlan(P);renderTat();renderMetaGuia();
   const u=Object.values(C).map(c=>c.atualizado).filter(Boolean).sort().pop();$('sync').innerHTML=u?'op.gg · última novidade <b>'+esc(u.replace('T',' ').slice(0,16).split(' ')[0].split('-').reverse().join('/')+' '+u.slice(11,16))+'</b>'+(FALL?' · cópia salva':'')+' · confere de hora em hora':'Sem sincronização';renderSums(C,P);renderSplash(P);try{renderHab()}catch(e){}try{renderErros(P)}catch(e){console.error(e)}try{renderJuntos(P)}catch(e){console.error(e)}try{renderRanking()}catch(e){}try{renderMetas()}catch(e){console.error(e)}try{renderAna()}catch(e){console.error(e)}try{if(!FB.started){FB.started=1;fbInit()}else fbHoje()}catch(e){console.error(e)}}
 
@@ -2063,6 +2063,15 @@ $('enemy').addEventListener('input',renderVs);
 const SBU='https://hwkgohbeuhvdhuoznbdo.supabase.co',SBK='sb_publishable_-iKfjsGqm3Hr_KulDvEvbg_YqrYaEGk',LIVE={p:{},elo:{},st:null,det:{},perf:{},detFim:-1};
 const atMs=a=>{if(!a)return 0;const [d,h]=String(a).split('T');return Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),+(h||'0').slice(0,2),+(h||'0').slice(3,5))+3*36e5};
 const atStr=ms=>new Date(ms-3*36e5).toISOString().slice(0,16);
+/* ---------- dados da Riot (linha do tempo) ---------- */
+let TLX=null;
+function TLALL(){if(TLX)return TLX;const C=ALLC(),nk={};Object.entries(C).forEach(([k,c])=>nk[k]=(c&&c.nome)||k);const P=partidas(),out=[];
+  const mm=(d,h)=>{const [y,mo,dd]=d.split('-').map(Number),[hh,mi]=h.split(':').map(Number);return Date.UTC(y,mo-1,dd,hh,mi)};
+  Object.values((typeof LIVE!=='undefined'&&LIVE.tl)||{}).forEach(M=>{(M.m||[]).forEach(e=>{const nm=nk[e.k]||e.k,t=mm(M.data,M.hora);const p=P.find(x=>x.conta===nm&&Math.abs(mm(x.data,x.hora)-t)<=6*6e4)||null;out.push({M,e,p,nm,pes:PSN(nm)||nm,t})})});
+  out.sort((a,b)=>b.t-a.t);return TLX=out}
+function TLOF(p){if(!p)return null;return TLALL().find(x=>x.p===p)||null}
+/*@@SPLICE:mapa@@*//*@@END:mapa@@*/
+/*@@SPLICE:rota10@@*//*@@END:rota10@@*/
 function applyLive(){if(!D||!D.contas)return false;let ch=false;const C=D.contas,P=D.partidas||(D.partidas=[]);
   Object.entries(LIVE.elo).forEach(([k,e])=>{const c=C[k];if(!c||!e||!e.ts)return;if(e.ts>atMs(c.atualizado)){if('flex' in e)c.flex=e.flex;if('solo' in e)c.solo=e.solo;c.atualizado=atStr(e.ts);ch=true}});
   const mm=p=>atMs(p.data+'T'+p.hora);
@@ -2070,11 +2079,12 @@ function applyLive(){if(!D||!D.contas)return false;let ch=false;const C=D.contas
   return ch}
 async function loadLive(){try{const r=await fetch(SBU+'/rest/v1/docs?collection=eq.live&select=id,data',{headers:{apikey:SBK,Authorization:'Bearer '+SBK},cache:'no-store'});if(!r.ok)return;const L=await r.json();
   let ch=false;L.forEach(x=>{if(x.id==='estado')LIVE.st=x.data;else if(x.id.startsWith('elo_'))LIVE.elo[x.id.slice(4)]=x.data;else if(x.id.startsWith('perf_')){if(JSON.stringify(LIVE.perf[x.id.slice(5)])!==JSON.stringify(x.data.ch)){LIVE.perf[x.id.slice(5)]=x.data.ch;ch=true}}else if(x.data&&x.data.conta)LIVE.p[x.id]=x.data});
+  try{const r3=await fetch(SBU+'/rest/v1/docs?collection=eq.tl&select=id,data',{headers:{apikey:SBK,Authorization:'Bearer '+SBK},cache:'no-store'});if(r3.ok){const T=await r3.json(),es=(T.find(x=>x.id==='estado')||{}).data||{};if(es.fim!==LIVE.tlFim||!LIVE.tl){LIVE.tl={};T.forEach(x=>{if(x.id.startsWith('m_')&&x.data&&x.data.m)LIVE.tl[x.id.slice(2)]=x.data});LIVE.tlSt=es;LIVE.tlFim=es.fim;TLX=null;ch=true}}}catch(e){}
   const fim=(LIVE.st&&LIVE.st.fim)||0;if(fim!==LIVE.detFim){const r2=await fetch(SBU+'/rest/v1/docs?collection=eq.det&select=id,data',{headers:{apikey:SBK,Authorization:'Bearer '+SBK},cache:'no-store'});if(r2.ok){(await r2.json()).forEach(x=>LIVE.det[x.id]=x.data);LIVE.detFim=fim;ch=true}}
   if(applyLive()||ch)render()}catch(e){}}
 (()=>{const b=$('bSync');if(!b)return;const lab='⟳ Atualizar';let tm=null;const show=(t,c)=>{b.textContent=t;b.className='syncB'+(c?' '+c:'');clearTimeout(tm);tm=setTimeout(()=>{b.textContent=lab;b.className='syncB'},9000)};
   b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Buscando no op.gg…';b.className='syncB';
-    try{const r=await fetch(SBU+'/functions/v1/sync-opgg',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:'{}'}),j=await r.json();
+    try{fetch(SBU+'/functions/v1/riot-tl',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:'{}'}).then(()=>setTimeout(loadLive,1500)).catch(()=>{});const r=await fetch(SBU+'/functions/v1/sync-opgg',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:'{}'}),j=await r.json();
       if(!j.ok)show('op.gg não respondeu agora','no');
       else if(j.espera){await loadLive();show('Atualizado há pouco · de novo em '+Math.ceil(j.espera/60)+' min','ok')}
       else{await loadLive();show(j.novas?('✓ '+j.novas+(j.novas>1?' partidas novas':' partida nova')):'✓ Nada novo no op.gg',j.erros&&j.erros.length?'no':'ok')}}
