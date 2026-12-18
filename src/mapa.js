@@ -167,7 +167,8 @@ function mpSide(C){const S=C.S,T=S.tipo,P=C.pts,n=P.length,u=MPU[T],tit=MPT.find
     if(S.mid)h+=mpTl(P,T);
     return h+'<div class="vzTip mpTip"><span class="vzK">Instrução</span><p>👉 <b>Time</b>: '+esc(mpObjTip(P))+'</p></div>'}
   const en=mpShare(P,p=>p.x+p.y>MPR),third=T==='P'?['no rio',mpShare(P,p=>p.z==='rio'),'do tempo']:['antes dos 10 min',mpShare(P,p=>p.t<10),'fase de rotas'];
-  h+='<div class="mpNums"><div class="mpN"><b>'+n+'</b><small>'+(n===1?u[0]:u[1])+' em '+C.games+' '+(C.games===1?'partida':'partidas')+'</small></div><div class="mpN"><b>'+pc(en)+'</b><small>no lado inimigo</small></div><div class="mpN"><b>'+pc(third[1])+'</b><small>'+third[0]+'</small></div></div>';
+  const pj=C.R&&C.R.length&&T!=='P'?n/C.R.length:null;
+  h+='<div class="mpNums"><div class="mpN">'+(pj!=null?'<b>'+dec(pj,1)+'</b><small>'+u[1]+' por jogador por partida · '+n+' no total em '+C.games+' '+(C.games===1?'partida':'partidas')+'</small>':'<b>'+n+'</b><small>'+(n===1?u[0]:u[1])+' em '+C.games+' '+(C.games===1?'partida':'partidas')+'</small>')+'</div><div class="mpN"><b>'+pc(en)+'</b><small>no lado inimigo</small></div><div class="mpN"><b>'+pc(third[1])+'</b><small>'+third[0]+'</small></div></div>';
   const Z=mpZones(P),mz=Z[0].f;
   h+='<div class="mpZb"><span class="mpL">Zona mais quente</span>'+Z.slice(0,4).map((z,i)=>'<div class="mpZr'+(i?'':' hot')+'"><span>'+MPZ[z.z][0]+'</span><i><i style="width:'+(z.f/mz*100).toFixed(1)+'%"></i></i><b>'+pc(z.f)+'</b></div>').join('')+'</div>';
   const vb={D:['morre','das vezes'],K:['faz','dos abates'],PA:['tem','das participações'],P:['passa','do tempo']}[T];

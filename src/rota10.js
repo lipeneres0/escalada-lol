@@ -1,5 +1,8 @@
 /* ---------- Rota aos 10 min: fase de rotas pelos dados oficiais da Riot (linha do tempo) ---------- */
 const R10CSS=`
+.r10More{all:unset;cursor:pointer;margin:10px auto 0;display:block;font:600 13px Inter,sans-serif;color:#c8aa6e;padding:8px 16px;border-radius:99px;border:1px solid rgba(200,170,110,.35)}.r10More:focus-visible{outline:2px solid #c8aa6e;outline-offset:2px}
+.r10 .vzTip{margin:0 0 16px}
+@media(max-width:640px){.r10Cs,.r10Mg{display:grid;grid-auto-flow:column;grid-template-columns:none!important;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.r10Cs::-webkit-scrollbar,.r10Mg::-webkit-scrollbar{display:none}.r10Cd,.r10Mc{scroll-snap-align:start}}
 .r10{--up:#3fd49a;--dn:#ef6a52}
 .r10 .r10u{color:var(--up)}.r10 .r10d{color:var(--dn)}.r10 .r10z{color:#e6e0d2}
 .r10 .vzSec:first-child{margin-top:8px}
@@ -177,7 +180,7 @@ function anRota10(P,N){r10Css();const S=r10S(),all=TLALL();
     +'<p class="r10Hint">'+(S.p==='ALL'?'Toque num jogador para ver só as partidas dele.':'Mostrando só '+esc(SN(S.p))+' · toque de novo para ver todos.')+'</p>';
   /* indicadores da Riot */
   const SL=S.p==='ALL'?F:F.filter(x=>x.pes===S.p),SO=ST.find(o=>o.nm===S.p),JGF=S.r==='JG'||(SO&&SO.s.ro==='JG'),chv=(k,flt)=>{const v=SL.filter(x=>(!flt||flt(x.e))&&x.e.ch&&x.e.ch[k]!=null).map(x=>num(x.e.ch[k]));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null},LN=e=>e.rota!=='JG'&&e.rota!=='SUP';
-  const KS=[['laneMinionsFirst10Minutes',v=>dec(v,0),'farm de rota nos 10 primeiros min',LN],['maxCsAdvantageOnLaneOpponent',v=>'+'+dec(v,0),'maior vantagem de farm sobre o rival',LN],['soloKills',v=>dec(v,1),'abates solo por partida'],['turretPlatesTaken',v=>dec(v,1),'placas de torre por partida'],['skillshotsHit',v=>dec(v,0),'habilidades acertadas por partida'],['skillshotsDodged',v=>dec(v,0),'habilidades desviadas por partida'],['killParticipation',v=>Math.round(v*100)+'%','participação nos abates'],
+  const KS=[['laneMinionsFirst10Minutes',v=>dec(v,0),'farm de rota nos 10 primeiros min',LN],['maxCsAdvantageOnLaneOpponent',v=>'+'+dec(v,0),'maior vantagem de farm sobre o rival',LN],['soloKills',v=>dec(v,1),'abates solo por partida'],['turretPlatesTaken',v=>dec(v,1),'placas de torre por partida'],['takedownsFirstXMinutes',v=>dec(v,1),'abates e assistências até os 10 min'],['skillshotsHit',v=>dec(v,0),'habilidades acertadas por partida'],['skillshotsDodged',v=>dec(v,0),'habilidades desviadas por partida'],['killParticipation',v=>Math.round(v*100)+'%','participação nos abates'],
     ['scuttleCrabKills',v=>dec(v,1),'caranguejos por partida',e=>e.rota==='JG'],['enemyJungleMonsterKills',v=>dec(v,1),'monstros roubados da selva inimiga',e=>e.rota==='JG'],['junglerKillsEarlyJungle',v=>dec(v,1),'abates do caçador no início',e=>e.rota==='JG']]
     .map(([k,fm,lab,fl])=>{if(!JGF&&['scuttleCrabKills','enemyJungleMonsterKills','junglerKillsEarlyJungle'].includes(k))return '';const v=chv(k,fl);return v==null?'':'<div class="r10K"><b>'+fm(v)+'</b><span>'+lab+'</span></div>'}).filter(Boolean);
   const who=S.p==='ALL'?'O grupo':esc(SN(S.p));
@@ -192,7 +195,7 @@ function anRota10(P,N){r10Css();const S=r10S(),all=TLALL();
   const MS=(S.p==='ALL'?ST:ST.filter(o=>o.nm===S.p)).map(o=>{const m=MU[o.nm];return '<div class="r10Mc"><b>'+esc(SN(o.nm))+'</b>'+(m.R.length?(m.best.length?'<span class="r10L r10Mh">Melhor duelo</span>'+m.best.map(mrow).join(''):'')+(m.worst.length?'<span class="r10L r10Mh">'+(m.worst[0].g<0?'Pior duelo':'Mais apertado')+'</span>'+m.worst.map(mrow).join(''):''):'<div class="r10Me">Ainda sem rival repetido: precisa de 2 jogos contra o mesmo campeão.</div>')+'</div>'}).join('');
   const duel='<div class="vzSec"><span class="vzK">Duelos de rota</span><h3>Contra quem sai na frente</h3><p>Ouro aos 10 min contra cada rival, com pelo menos 2 jogos.</p></div><div class="r10Mg'+(S.p==='ALL'?' r10All':'')+'">'+MS+'</div>';
   /* partidas recentes + gráfico */
-  const RL=SL.slice(0,12),mxg=Math.max(300,...RL.map(x=>Math.abs(num(x.e.gd10))));let sel=RL.find(x=>x.M.id===S.sel&&(!S.selK||x.e.k===S.selK))||RL[0];
+  const RL=SL.slice(0,S.more?24:6),mxg=Math.max(300,...RL.map(x=>Math.abs(num(x.e.gd10))));let sel=RL.find(x=>x.M.id===S.sel&&(!S.selK||x.e.k===S.selK))||RL[0];
   const fd=x=>x.M.data.slice(8,10)+'/'+x.M.data.slice(5,7);
   const rows=RL.map(x=>{const e=x.e,on=x===sel,g=e.gd10,w=g==null?0:Math.round(Math.abs(g)/mxg*50);
     return '<button type="button" class="r10Rw'+(on?' on':'')+'" data-r10m="'+esc(x.M.id)+'" data-r10k="'+esc(e.k)+'" aria-pressed="'+on+'" aria-label="'+esc(e.c)+(e.vsC?' contra '+esc(e.vsC):'')+', '+fd(x)+', ouro aos 10 '+r10G(g)+', '+(e.w?'vitória':'derrota')+'">'
@@ -205,11 +208,12 @@ function anRota10(P,N){r10Css();const S=r10S(),all=TLALL();
       +'<div class="r10Gs"><span>rota aos 10 · ouro <b class="'+r10C(e.gd10)+'">'+r10G(e.gd10)+'</b></span><span>farm <b class="'+r10C(e.csd10)+'">'+r10F(e.csd10,0)+'</b></span><span>XP <b class="'+r10C(e.xpd10)+'">'+r10G(e.xpd10)+'</b></span>'+(e.gd15!=null?'<span>aos 15 · ouro <b class="'+r10C(e.gd15)+'">'+r10G(e.gd15)+'</b></span>':'')+(e.cs10!=null&&e.rota!=='SUP'?'<span>farm aos 10 <b class="r10z">'+num(e.cs10)+'</b></span>':'')+(e.fb===1?'<span><b class="r10u">1º abate</b> da partida</span>':e.fb===2?'<span>assistência no <b class="r10u">1º abate</b></span>':'')+'</div>'
       +r10Chart(sel,cw)+'<div class="r10Lg"><span><i class="o"></i>nosso</span><span><i class="e"></i>deles</span><span><i>D</i>dragão</span><span><i>L</i>larvas</span><span><i>A</i>arauto</span><span><i>K</i>Atakhan</span><span><i>B</i>barão</span><span><i class="t"></i>torre</span><span><i class="n"></i>inibidor</span></div></div>'}
   const rec='<div class="vzSec"><span class="vzK">Partidas recentes</span><h3>'+(S.p==='ALL'?'Últimas partidas do grupo':'Últimas partidas de '+esc(SN(S.p)))+'</h3><p>Ouro contra o rival da rota aos 10 min. Toque numa partida para ver o ouro do time.</p></div>'
-    +'<div class="r10Ls"><div class="r10Lh" aria-hidden="true"><i>Data</i><i>Duelo</i><i></i><i style="text-align:center">ouro aos 10 min</i><i>Dif.</i><i></i></div>'+rows+'</div>'+gc;
-  return '<div class="vz r10">'+head+filt+cards+ind+tip+duel+rec+'<p class="mute anN">Diferença contra o rival da mesma rota, pelos dados oficiais da Riot (linha do tempo da partida). O gráfico mostra o ouro do time inteiro. Medalha só com 3 jogos ou mais. As duas contas do Romero contam juntas.</p></div>'}
-document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#ana [data-r10f],#ana [data-r10p],#ana [data-r10m]');if(!t)return;const S=r10S();let q;
+    +'<div class="r10Ls"><div class="r10Lh" aria-hidden="true"><i>Data</i><i>Duelo</i><i></i><i style="text-align:center">ouro aos 10 min</i><i>Dif.</i><i></i></div>'+rows+'</div>'+(SL.length>6?'<button type="button" class="r10More" data-r10x="1">'+(S.more?'Mostrar menos':'Mostrar mais '+Math.min(18,SL.length-6))+'</button>':'')+gc;
+  return '<div class="vz r10">'+head+filt+tip+cards+ind+duel+rec+'<p class="mute anN">Diferença contra o rival da mesma rota, pelos dados oficiais da Riot (linha do tempo da partida). O gráfico mostra o ouro do time inteiro. Medalha só com 3 jogos ou mais. As duas contas do Romero contam juntas.</p></div>'}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#ana [data-r10f],#ana [data-r10p],#ana [data-r10m],#ana [data-r10x]');if(!t)return;const S=r10S();let q;
   if(t.dataset.r10f){const [k,v]=t.dataset.r10f.split(':');S[k]=v;S.sel=null;S.selK=null;q='[data-r10f="'+t.dataset.r10f+'"]'}
   else if(t.dataset.r10p){S.p=S.p===t.dataset.r10p?'ALL':t.dataset.r10p;S.sel=null;S.selK=null;q='[data-r10p="'+CSS.escape(t.dataset.r10p)+'"]'}
+  else if(t.dataset.r10x){S.more=S.more?0:1;q='[data-r10x]'}
   else{S.sel=t.dataset.r10m;S.selK=t.dataset.r10k;q='[data-r10m="'+CSS.escape(S.sel)+'"][data-r10k="'+CSS.escape(S.selK)+'"]'}
   renderAna();const n=document.querySelector('#ana '+q);if(n)n.focus({preventScroll:true});
   if(t.dataset.r10m){const g=document.querySelector('#ana .r10Gc');if(g){const r=g.getBoundingClientRect();if(r.top>innerHeight-120||r.bottom<0)g.scrollIntoView({behavior:'smooth',block:'nearest'})}}});
