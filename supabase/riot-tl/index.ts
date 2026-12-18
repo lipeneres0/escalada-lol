@@ -50,12 +50,18 @@ function resumo(mid: string, M: any, T: any, mine: Record<string, string>) {
     const pid = p.participantId, opp = ps.find((x) => x.teamId !== p.teamId && x.teamPosition && x.teamPosition === p.teamPosition);
     const diff = (i: number, f: (o: any) => number) => { const a = pf(i, pid), b = opp && pf(i, opp.participantId); return a && b ? f(a) - f(b) : null; };
     const cs = (o: any) => (o.minionsKilled || 0) + (o.jungleMinionsKilled || 0);
-    const K: any[] = [], D: any[] = [], A: any[] = [], it: any[] = []; let sk = ""; const wp = [0, 0, 0]; let wk = 0, cwp = 0;
+    const K: any[] = [], D: any[] = [], A: any[] = [], it: any[] = [], W: any[] = [], X: any[] = []; let sk = ""; const wp = [0, 0, 0]; let wk = 0, cwp = 0;
+    // A Riot não manda a posição da sentinela: usa onde o jogador estava naquele momento
+    // (posição dos quadros de cada minuto, interpolada no segundo do evento). É aproximado.
+    const pos = (i: number) => pf(i, pid)?.position;
+    const posAt = (ms: number) => { const f = ms / 60000, i = Math.floor(f), a = pos(i), b = pos(i + 1), u = f - i;
+      if (a && b) return [Math.round(a.x + (b.x - a.x) * u), Math.round(a.y + (b.y - a.y) * u)]; const q = a || b; return q ? [q.x, q.y] : null; };
+    const WT: Record<string, string> = { CONTROL_WARD: "C", YELLOW_TRINKET: "Y", SIGHT_WARD: "S", BLUE_TRINKET: "B", TEEMO_MUSHROOM: "M" };
     for (const e of ev) {
       const t = r1((e.timestamp || 0) / 60000), xy = e.position ? [e.position.x, e.position.y, t] : null;
       if (e.type === "CHAMPION_KILL" && xy) { if (e.killerId === pid) K.push(xy); else if (e.victimId === pid) D.push(xy); else if ((e.assistingParticipantIds || []).includes(pid)) A.push(xy); }
-      else if (e.type === "WARD_PLACED" && e.creatorId === pid && e.wardType !== "UNDEFINED") { wp[t < 10 ? 0 : t < 20 ? 1 : 2]++; if (e.wardType === "CONTROL_WARD") cwp++; }
-      else if (e.type === "WARD_KILL" && e.killerId === pid) wk++;
+      else if (e.type === "WARD_PLACED" && e.creatorId === pid && e.wardType !== "UNDEFINED") { wp[t < 10 ? 0 : t < 20 ? 1 : 2]++; if (e.wardType === "CONTROL_WARD") cwp++; const q = posAt(e.timestamp || 0); if (q) W.push([q[0], q[1], t, WT[e.wardType] || "S"]); }
+      else if (e.type === "WARD_KILL" && e.killerId === pid) { wk++; const q = posAt(e.timestamp || 0); if (q) X.push([q[0], q[1], t, WT[e.wardType] || "S"]); }
       else if (e.type === "ITEM_PURCHASED" && e.participantId === pid && it.length < 16) it.push([e.itemId, t]);
       else if (e.type === "SKILL_LEVEL_UP" && e.participantId === pid && e.levelUpType === "NORMAL") sk += SLOT[e.skillSlot] || "";
     }
@@ -66,9 +72,9 @@ function resumo(mid: string, M: any, T: any, mine: Record<string, string>) {
       cs10: pf(10, pid) ? cs(pf(10, pid)) : null, g10: pf(10, pid)?.totalGold ?? null,
       vs: p.visionScore || 0, wd: p.wardsPlaced || 0, wk: p.wardsKilled ?? wk, cw: p.detectorWardsPlaced ?? cwp, cwb: p.visionWardsBoughtInGame || 0, wp,
       dead: p.totalTimeSpentDead || 0, lv: p.champLevel || 0, fb: p.firstBloodKill ? 1 : p.firstBloodAssist ? 2 : 0,
-      K, D, A, P, it, sk: sk.slice(0, 18), ch });
+      K, D, A, P, W, X, it, sk: sk.slice(0, 18), ch });
   }
-  return { id: mid, q: inf.queueId, dur, data, hora, end, win: ps.find((p) => p.win)?.teamId || 0, obj, tgd, m };
+  return { id: mid, v: 2, q: inf.queueId, dur, data, hora, end, win: ps.find((p) => p.win)?.teamId || 0, obj, tgd, m };
 }
 
 Deno.serve(async (req) => {
@@ -82,7 +88,8 @@ Deno.serve(async (req) => {
     const D = await (await fetch(SITE + "?t=" + t0, { cache: "no-store" })).json();
     const rows: any[] = [], erros: string[] = [];
     const tl = await sbGet("docs?collection=eq.tl&select=id,data");
-    const known = new Set(tl.filter((x: any) => x.id.startsWith("m_")).map((x: any) => x.id.slice(2)));
+    // v2 = com sentinelas no mapa; partidas antigas (sem v) são refeitas aos poucos, 14 por vez
+    const known = new Set(tl.filter((x: any) => x.id.startsWith("m_") && (x.data?.v >= 2 || x.data?.ign || x.data?.remake)).map((x: any) => x.id.slice(2)));
     const cache: Record<string, any> = {}; tl.filter((x: any) => x.id.startsWith("puuid_")).forEach((x: any) => (cache[x.id.slice(6)] = x.data));
     const mine: Record<string, string> = {}, fila: Record<string, number> = {};
     for (const [k, c] of Object.entries(D.contas || {}) as [string, any][]) {
