@@ -1,7 +1,9 @@
 /* ---------- Mapa de calor (linha do tempo da Riot) ---------- */
 const MPX=14870,MPY=14980,MPR=14900;
-const MPT=[['D','Mortes'],['K','Abates'],['PA','Participação'],['P','Onde passou o jogo'],['O','Objetivos']];
-const MPU={D:['morte','mortes'],K:['abate','abates'],PA:['participação','participações'],P:['minuto registrado','minutos registrados'],O:['objetivo','objetivos']};
+const MPT=[['D','Mortes'],['K','Abates'],['PA','Participação'],['V','Visão e sentinelas'],['P','Onde passou o jogo'],['O','Objetivos']];
+const MPU={D:['morte','mortes'],K:['abate','abates'],PA:['participação','participações'],P:['minuto registrado','minutos registrados'],O:['objetivo','objetivos'],V:['sentinela','sentinelas'],VC:['sentinela de controle','sentinelas de controle'],VX:['sentinela destruída','sentinelas destruídas']};
+const MPVW=[['W','Colocou sentinela'],['C','Sentinela de controle'],['X','Tirou sentinela do inimigo']];
+const mpU=S=>S.tipo==='V'?MPU[S.vw==='C'?'VC':S.vw==='X'?'VX':'V']:MPU[S.tipo];
 const MPZ={base:['Base','na base'],ebase:['Base inimiga','na base inimiga'],top:['Rota do topo','na rota do topo'],mid:['Rota do meio','na rota do meio'],bot:['Rota de baixo','na rota de baixo'],rio:['Rio','no rio'],aj:['Selva aliada','na selva aliada'],ej:['Selva inimiga','na selva inimiga']};
 const MPO={D:['Dragão','D'],B:['Barão','B'],H:['Arauto','Ar'],V:['Vastilarvas','V'],A:['Atakhan','At'],T:['Torre','T'],I:['Inibidor','I']};
 const MPC={ours:'#0ac8b9',theirs:'#e0533d',kill:'#0ac8b9',death:'#e0533d',assist:'#c8aa6e'};
@@ -20,13 +22,18 @@ function mpZone(x,y){
   if(Math.abs(x-y)<1400)return 'mid';
   if(Math.abs(x+y-MPR)<1700)return 'rio';
   return x+y<MPR?'aj':'ej'}
-function MPS(){if(!AN.mp)AN.mp={tipo:'D',jog:'ALL',per:'30',fase:'ALL',res:'ALL',mid:'',norm:1};return AN.mp}
+function MPS(){if(!AN.mp)AN.mp={tipo:'D',jog:'ALL',per:'30',fase:'ALL',res:'ALL',mid:'',camp:'',vw:'W',norm:1};return AN.mp}
 const mpPh=(f,t)=>f==='ALL'||(f==='0'?t<10:f==='10'?t>=10&&t<20:t>=20);
 const mpDM=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
 
 /* filtra partidas e transforma eventos em pontos */
 function mpCalc(){const S=MPS(),all=TLALL(),lim=S.per==='ALL'?'':ymd(new Date(gnow()-(S.per==='7'?6:29)*864e5));
   let R=all.filter(x=>(S.jog==='ALL'||x.pes===S.jog)&&(!lim||(x.M.data||'')>=lim)&&(S.res==='ALL'||(S.res==='V'?!!x.e.w:!x.e.w)));
+  /* campeões disponíveis no recorte (antes de filtrar por campeão) */
+  const cc={};R.forEach(x=>{if(x.e.c){const o=cc[x.e.c]||(cc[x.e.c]={c:x.e.c,n:0,w:0});o.n++;if(x.e.w)o.w++}});
+  const CL=Object.values(cc).sort((a,b)=>b.n-a.n||a.c.localeCompare(b.c));
+  if(S.camp&&!cc[S.camp])S.camp='';
+  if(S.camp)R=R.filter(x=>x.e.c===S.camp);
   const ML=[],seen=new Map();
   R.forEach(x=>{let m=seen.get(x.M.id);if(!m){m={M:x.M,ch:[],w:x.e.w};seen.set(x.M.id,m);ML.push(m)}if(x.e.c&&!m.ch.includes(x.e.c))m.ch.push(x.e.c)});
   if(S.mid&&!seen.has(S.mid))S.mid='';
@@ -36,9 +43,15 @@ function mpCalc(){const S=MPS(),all=TLALL(),lim=S.per==='ALL'?'':ymd(new Date(gn
   R.forEach(r=>{const e=r.e,T=S.tipo;
     if(T==='D'||T==='K'||T==='PA'){const src=T==='D'?[['d',e.D]]:T==='K'?[['k',e.K]]:[['k',e.K],['a',e.A]];
       src.forEach(([k,L])=>(L||[]).forEach(q=>{if(q&&mpPh(S.fase,+q[2]||0))add(pts,r,+q[0],+q[1],+q[2]||0,k)}))}
+    else if(T==='V'){const L=S.vw==='X'?e.X:e.W;(L||[]).forEach(q=>{if(q&&(S.vw!=='C'||q[3]==='C')&&mpPh(S.fase,+q[2]||0))add(pts,r,+q[0],+q[1],+q[2]||0,S.vw==='X'?'x':q[3]==='C'?'c':'w')})}
     else if(T==='P'){(e.P||[]).forEach((q,i)=>{if(q&&mpPh(S.fase,i+1))add(pts,r,+q[0],+q[1],i+1,'p')})}
     else if(!om.has(r.M.id)){om.add(r.M.id);(r.M.obj||[]).forEach(o=>{if(o&&MPO[o[0]]&&mpPh(S.fase,+o[4]||0))add(ob,r,+o[2],+o[3],+o[4]||0,o[0],{our:+o[1]===+e.t})})}});
-  return{S,R,ML,pts:S.tipo==='O'?ob:pts,games:new Set(R.map(r=>r.M.id)).size}}
+  const out={S,R,ML,CL,pts:S.tipo==='O'?ob:pts,games:new Set(R.map(r=>r.M.id)).size,comW:R.filter(r=>r.e.W).length};
+  out.hot=mpHot(out.pts,S.norm);return out}
+/* ponto mais quente: quantos eventos caem num círculo do tamanho de uma tela de jogo (~1000 de raio) */
+function mpHot(P,norm){if(P.length<3)return null;const B=500,G={};P.forEach(p=>{const x=norm?p.x:p.X,y=norm?p.y:p.Y,k=Math.floor(x/B)+'_'+Math.floor(y/B);(G[k]=G[k]||[]).push(p)});
+  let best=null;Object.keys(G).forEach(k=>{const [i,j]=k.split('_').map(Number);let L=[];for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(a*a+b*b>5)continue;const q=G[(i+a)+'_'+(j+b)];if(q)L=L.concat(q)}if(!best||L.length>best.L.length)best={L}});
+  const z={};best.L.forEach(p=>z[p.z]=(z[p.z]||0)+1);return{n:best.L.length,z:Object.entries(z).sort((a,b)=>b[1]-a[1])[0][0]}}
 
 /* ---------- desenho do Summoner's Rift (SVG) ---------- */
 const MPTW=[[981,10441],[1512,6699],[1169,4287],[5846,6396],[5048,4812],[3651,3696],[10504,1029],[6919,1483],[4281,1253],[1748,2270],[2177,1807]];
@@ -86,6 +99,10 @@ function mpMarks(C){const S=C.S,norm=S.norm,P=C.pts,T=S.tipo;let h='';
       const col=t=>{if(byMem)return MPMC[mi%MPMC.length];const u=t/tmax;return u<.5?mpMix('#0ac8b9','#c8aa6e',u*2):mpMix('#c8aa6e','#e0533d',(u-.5)*2)};
       for(let i=1;i<Q.length;i++){const [a,b]=mpDC(Q[i-1],norm),[c,d]=mpDC(Q[i],norm);if(Q[i].t-Q[i-1].t>1)continue;h+='<line x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'" stroke="'+col(Q[i].t)+'" stroke-opacity=".55" stroke-width="3"/>'}
       Q.forEach(p=>{const [a,b]=mpDC(p,norm);h+='<circle cx="'+a.toFixed(1)+'" cy="'+b.toFixed(1)+'" r="6.5" fill="'+col(p.t)+'" stroke="#06101e" stroke-width="2"><title>'+esc((byMem?SN(p.pes)+' · ':'')+'Minuto '+p.t+' · '+MPZ[p.z][0])+'</title></circle>'})});return h}
+  if(T==='V'){P.slice().sort((a,b)=>a.t-b.t).forEach(p=>{const [a,b]=mpDC(p,norm),lb=p.k==='x'?'Tirou sentinela':p.k==='c'?'Sentinela de controle':'Sentinela';
+    h+='<g class="mpM"><title>'+esc((byMem?SN(p.pes)+' · ':'')+lb+' · '+Math.round(p.t)+' min · '+MPZ[p.z][0]+' (aproximado)')+'</title>'
+     +(p.k==='x'?'<circle cx="'+a.toFixed(1)+'" cy="'+b.toFixed(1)+'" r="14" fill="#1a0b0b" stroke="#e0533d" stroke-width="3.5"/><path d="M'+(a-5).toFixed(1)+' '+(b-5).toFixed(1)+'l10 10m0-10l-10 10" stroke="#e0533d" stroke-width="3" stroke-linecap="round"/>'
+      :'<path d="M'+a.toFixed(1)+' '+(b-15).toFixed(1)+'l11 15-11 15-11-15z" fill="'+(p.k==='c'?'#ff5fa8':'#ffd23f')+'" stroke="#06101e" stroke-width="3"/>')+'</g>'});return h}
   P.slice().sort((a,b)=>a.t-b.t).forEach(p=>{const [a,b]=mpDC(p,norm),c=p.k==='d'?MPC.death:p.k==='a'?MPC.assist:MPC.kill,lb=p.k==='d'?'Morte':p.k==='a'?'Assistência':'Abate';
     h+='<g class="mpM"><title>'+esc((byMem?SN(p.pes)+' · ':'')+lb+' · '+Math.round(p.t)+' min · '+MPZ[p.z][0])+'</title>'
      +(p.k==='d'?'<circle cx="'+a.toFixed(1)+'" cy="'+b.toFixed(1)+'" r="18" fill="#1a0b0b" stroke="'+c+'" stroke-width="4"/><path d="M'+(a-7).toFixed(1)+' '+(b-7).toFixed(1)+'l14 14m0-14l-14 14" stroke="'+c+'" stroke-width="3.5" stroke-linecap="round"/>'
@@ -166,6 +183,53 @@ function mpTl(P,T){const L=P.slice().sort((a,b)=>a.t-b.t);if(T==='P')return '';c
   return '<div class="mpTl"><span class="mpL">Linha do tempo</span><ol>'+L.slice(0,40).map(p=>{const lb=T==='O'?MPO[p.k][0]:p.k==='d'?'Morte':p.k==='a'?'Assistência':'Abate',cl=T==='O'?(p.our?'o':'t'):p.k;
     return '<li><span class="mpTm">'+Math.round(p.t)+'’</span><i class="mpDot '+cl+'"></i><span>'+esc(lb)+(T==='O'?' · '+(p.our?'seu time':'inimigo'):' · '+MPZ[p.z][0].toLowerCase())+(mem&&T!=='O'?' <small>'+esc(SN(p.pes))+'</small>':'')+'</span></li>'}).join('')+'</ol></div>'}
 
+/* ---------- visão e sentinelas (números da Riot por partida; a Riot não dá a posição das sentinelas) ---------- */
+const MPVM={SUP:{wd:22,cw:3,wk:5,vm:2.2},JG:{wd:10,cw:2,wk:5,vm:1.3},TOP:{wd:8,cw:1,wk:2,vm:.8},MID:{wd:9,cw:1,wk:2,vm:.9},ADC:{wd:9,cw:1,wk:2,vm:.8}};
+const MPRL={SUP:'suporte',JG:'caçador',TOP:'topo',MID:'meio',ADC:'atirador'};
+function mpVis(L){const n=L.length;if(!n)return null;const s=f=>L.reduce((a,x)=>a+(+f(x)||0),0)/n,ch=k=>{const Q=L.filter(x=>x.e.ch&&x.e.ch[k]!=null&&x.e.ch[k]>=0);return Q.length?Q.reduce((a,x)=>a+x.e.ch[k],0)/Q.length:null};
+  const wp=[0,1,2].map(i=>s(x=>(x.e.wp||[])[i])),rl={};L.forEach(x=>{if(x.e.rota)rl[x.e.rota]=(rl[x.e.rota]||0)+1});const rota=Object.entries(rl).sort((a,b)=>b[1]-a[1])[0];
+  /* meta = média das metas da rota de cada jogo (grupo misturado não usa a meta de uma rota só) */
+  const mm=k=>L.reduce((a,x)=>a+(MPVM[x.e.rota]||MPVM.MID)[k],0)/n,m={wd:mm('wd'),cw:mm('cw'),wk:mm('wk'),vm:mm('vm')};
+  return{n,wd:s(x=>x.e.wd),cw:s(x=>x.e.cw),cwb:s(x=>x.e.cwb),wk:s(x=>x.e.wk),vs:s(x=>x.e.vs),vm:s(x=>{const d=+x.M.dur||0;return d?(+x.e.vs||0)/(d/60):0}),wp,cov:ch('controlWardTimeCoverageInRiverOrEnemyHalf'),adv:ch('visionScoreAdvantageLaneOpponent'),wk20:s(x=>x.e.ch&&x.e.ch.wardTakedownsBefore20M),m,rota:rota&&rota[1]/n>=.7?rota[0]:'',zero:L.filter(x=>!(+x.e.cw)).length}}
+function mpVisTip(v){const m=v.m,c=[],mr=x=>String(Math.max(1,Math.round(x))),rn=v.rota?'de '+MPRL[v.rota]:'do grupo';
+  if(v.cw<m.cw)c.push([(m.cw-v.cw)/m.cw*1.2,'coloque '+mr(m.cw)+' sentinela'+(m.cw>1?'s':'')+' de controle por partida (média de '+dec(v.cw,1)+'; ficou sem nenhuma em '+v.zero+' de '+v.n+'): compre no 1º retorno e ponha no rio antes do dragão.']);
+  if(v.wd<m.wd)c.push([(m.wd-v.wd)/m.wd,'são '+dec(v.wd,1)+' sentinelas por partida, a meta '+rn+' é '+mr(m.wd)+': troque o amuleto sempre que estiver pronto e use as duas cargas antes de cada objetivo.']);
+  if(v.wk<m.wk)c.push([(m.wk-v.wk)/m.wk*.9,'tire mais sentinelas inimigas ('+dec(v.wk,1)+' por partida, meta '+mr(m.wk)+'): depois dos 10 min, troque para a Lente do Oráculo e limpe o rio antes de dragão e barão.']);
+  if(v.wp[2]<v.wp[0]&&v.n>=3)c.push([.5,'a visão cai no fim do jogo ('+dec(v.wp[2],1)+' sentinelas depois dos 20 min contra '+dec(v.wp[0],1)+' nos 10 primeiros): é quando o barão decide, mantenha o ritmo.']);
+  if(!c.length)return 'visão boa '+(v.rota?'para '+MPRL[v.rota]+' ':'')+'('+dec(v.wd,1)+' sentinelas, '+dec(v.cw,1)+' de controle e '+dec(v.wk,1)+' destruídas por partida): mantenha.';
+  return c.sort((a,b)=>b[0]-a[0])[0][1]}
+function mpVisStats(C){const S=C.S,L=C.R,v=mpVis(L);
+  if(!v)return '';
+  const m=v.m,bar=(lab,val,meta,fmt,sub)=>{const f=Math.max(0,Math.min(1.25,val/meta)),ok=val>=meta;return '<div class="mpVb'+(ok?' ok':' no')+'"><div class="mpVh"><span>'+lab+'</span><b>'+fmt(val)+'</b></div><i><i style="width:'+(f/1.25*100).toFixed(1)+'%"></i><em style="left:'+(100/1.25).toFixed(1)+'%"></em></i><small>'+sub+' · meta '+fmt(meta)+'</small></div>'};
+  const d1=x=>dec(x,1),mx=Math.max(1,...v.wp);
+  let h='<div class="mpVc"><span class="mpL">Média por partida · '+v.n+' '+(v.n===1?'jogo':'jogos')+(S.jog==='ALL'&&!S.camp?' (somando os jogadores)':'')+(v.rota?' · rota '+MPRL[v.rota]:' · meta pela rota de cada jogo')+'</span><div class="mpVg">'
+   +bar('Sentinelas colocadas',v.wd,m.wd,d1,'amarelas e azuis')
+   +bar('Sentinelas de controle',v.cw,m.cw,d1,'colocadas · compradas '+d1(v.cwb))
+   +bar('Sentinelas destruídas',v.wk,m.wk,d1,'tirou ward do inimigo · '+d1(v.wk20)+' antes dos 20 min')
+   +bar('Placar de visão por min',v.vm,m.vm,x=>dec(x,2),'placar médio '+d1(v.vs))+'</div>'
+   +'<span class="mpL" style="margin-top:14px">Sentinelas por fase do jogo</span><div class="mpVp">'+[['0–10 min',v.wp[0]],['10–20 min',v.wp[1]],['20+ min',v.wp[2]]].map(([l,x])=>'<div><i style="height:'+(x/mx*100).toFixed(0)+'%"></i><b>'+d1(x)+'</b><small>'+l+'</small></div>').join('')+'</div>'
+   +(v.cov!=null||v.adv!=null?'<div class="mpNums" style="margin:14px 0 0">'+(v.cov!=null?'<div class="mpN"><b>'+pc(v.cov)+'</b><small>do tempo com controle no rio ou no lado inimigo</small></div>':'')+(v.adv!=null?'<div class="mpN"><b>'+(v.adv>=0?'+':'')+pc(v.adv)+'</b><small>de placar de visão contra o rival da rota</small></div>':'')+'</div>':'');
+  if(!S.camp&&C.CL.length>1){const by={};L.forEach(x=>(by[x.e.c]=by[x.e.c]||[]).push(x));const rows=Object.entries(by).filter(([,Q])=>Q.length>=2).map(([c,Q])=>[c,mpVis(Q)]).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
+    if(rows.length)h+='<span class="mpL" style="margin-top:16px">Por campeão (toque para filtrar)</span><div class="mpVt"><div class="mpVr hd"><span></span><span>jogos</span><span>sent.</span><span>contr.</span><span>tirou</span><span>visão/min</span></div>'+rows.map(([c,x])=>'<button type="button" class="mpVr" data-mpc="'+esc(c)+'"><span>'+icon(c,'',24)+esc(c)+'</span><span>'+x.n+'</span><span>'+d1(x.wd)+'</span><span'+(x.cw<x.m.cw?' class="no"':'')+'>'+d1(x.cw)+'</span><span>'+d1(x.wk)+'</span><span>'+dec(x.vm,2)+'</span></button>').join('')+'</div>'}
+  return h+'</div>'}
+function mpVisSide(C){const S=C.S,v=mpVis(C.R),who=S.jog==='ALL'?'Todos':SN(S.jog);
+  let h='<span class="vzK">Leitura do técnico</span><h4 class="mpH">Visão e sentinelas</h4><p class="mpSub">'+esc(who+(S.camp?' · '+S.camp:'')+' · '+(S.per==='7'?'7 dias':S.per==='30'?'30 dias':'tudo'))+'</p>';
+  if(!v)return h+'<p class="mpEmpty">Nada com esses filtros.</p>';
+  if(S.jog==='ALL'&&!S.camp){const by={};C.R.forEach(x=>(by[x.pes]=by[x.pes]||[]).push(x));
+    h+='<div class="mpPl"><span class="mpL">Por jogador</span>'+Object.entries(by).map(([pe,Q])=>{const x=mpVis(Q);return '<p><b>'+esc(SN(pe))+'</b> '+dec(x.wd,1)+' sentinelas, <b class="g">'+dec(x.cw,1)+'</b> de controle e '+dec(x.wk,1)+' destruídas por partida <small>('+x.n+')</small></p>'}).join('')+'</div>';
+    let best=null;Object.entries(by).forEach(([pe,Q])=>{if(Q.length<3)return;const x=mpVis(Q),m=x.m,gap=Math.max(0,(m.cw-x.cw)/m.cw)+Math.max(0,(m.wd-x.wd)/m.wd);if(!best||gap>best.g)best={pe,x,g:gap}});
+    return h+'<div class="vzTip mpTip"><span class="vzK">Instrução</span><p>👉 <b>'+esc(best?SN(best.pe):'Time')+'</b>: '+esc(mpVisTip(best?best.x:v))+'</p></div>'+mpVisStats(C)}
+  return h+'<div class="vzTip mpTip"><span class="vzK">Instrução</span><p>👉 <b>'+esc(S.jog==='ALL'?'Time':SN(S.jog))+'</b>'+(S.camp?' de '+esc(S.camp):'')+': '+esc(v.n<3?'amostra pequena ('+v.n+' '+(v.n===1?'partida':'partidas')+'); '+mpVisTip(v):mpVisTip(v))+'</p></div>'+mpVisStats(C)
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ana [data-mpc]');if(!b)return;const S=MPS();S.camp=b.dataset.mpc;S.mid='';renderAna()});
+
+/* legenda do calor: o que cada cor quer dizer, com o número do ponto mais quente */
+function mpLegend(C){const S=C.S,u=mpU(S)[1],h=C.hot,n=C.pts.length;
+  return '<div class="mpLgH"><div class="mpLgR"><span class="mpRamp"></span><div class="mpRl"><span>pouco</span><span>médio</span><span>muito</span><span>máximo</span></div></div>'
+   +'<p>A cor mostra <b>quantas '+esc(u)+'</b> aconteceram em cada lugar: azul = poucas vezes ali, vermelho = o lugar onde mais acontece.'
+   +(h?' No ponto mais vermelho caem <b>'+h.n+' de '+n+'</b> ('+esc(MPZ[h.z][1])+').':'')
+   +(S.tipo==='V'?' Posição aproximada: onde o jogador estava naquele momento'+(C.comW<C.R.length?' (já em '+C.comW+' de '+C.R.length+' jogos)':'')+'.':'')+'</p></div>'}
+
 /* ---------- CSS ---------- */
 function mpCss(){if(document.getElementById('mpCss'))return;const s=document.createElement('style');s.id='mpCss';s.textContent=
  '.mp .mpTipo{margin:0 0 12px}'
@@ -201,6 +265,18 @@ function mpCss(){if(document.getElementById('mpCss'))return;const s=document.cre
 +'.mpTl ol{list-style:none;margin:0;padding:0 4px 0 0;max-height:230px;overflow:auto}.mpTl li{display:flex;align-items:center;gap:10px;font-size:13px;color:#c9d1db;padding:4px 0;border-bottom:1px solid rgba(29,44,66,.6)}.mpTl li:last-child{border-bottom:0}'
 +'.mpTm{flex:none;width:30px;text-align:right;color:#7d8ba0;font-variant-numeric:tabular-nums;font-size:12px}.mpDot{width:9px;height:9px;border-radius:50%;flex:none;background:#c8aa6e;box-shadow:0 0 0 3px #0a1525}.mpDot.d,.mpDot.t{background:#e0533d}.mpDot.k,.mpDot.o{background:#0ac8b9}.mpTl small{color:#7d8ba0}'
 +'.mpFoot{margin:12px 2px 0;font-size:12px;color:#5f6d82}'
++'.mpLgH{flex:1 1 100%;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.mpLgR{flex:none;width:200px}.mpLgR .mpRamp{width:100%;height:10px}.mpRl{display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:#8d9aae}'
++'.mpLgH p{flex:1 1 220px;margin:0;font-size:12.5px;line-height:1.45;color:#c9d1db}.mpLgH b{color:#f0e6d2}'
++'.mpVw{margin:-2px 0 12px}.mpVw .mpF{gap:6px}'
++'.mpOv{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);background:rgba(5,12,23,.88);border:1px solid #785a28;border-radius:12px;padding:14px 16px;text-align:center;display:grid;gap:4px}.mpOv b{color:#f0e6d2;font-size:15px}.mpOv span{color:#c9d1db;font-size:13px;line-height:1.45}'
++'.mpSide .mpVc{margin-top:16px;padding:0}'
++'.mpVc{padding:16px 18px}.mpVc>.mpL{display:block;margin-bottom:10px}.mpVg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}'
++'.mpVb{background:rgba(6,16,30,.6);border:1px solid #1d2c42;border-radius:12px;padding:10px 12px}.mpVh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:#c9d1db}.mpVh b{font:700 24px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:#e4cd96}'
++'.mpVb>i{position:relative;display:block;height:7px;margin:9px 0 6px;border-radius:999px;background:#13213a}.mpVb>i>i{display:block;height:100%;border-radius:999px;background:#e0533d}.mpVb.ok>i>i{background:#0ac8b9}.mpVb>i>em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f0e6d2;opacity:.7}.mpVb small{font-size:11.5px;color:#8d9aae}.mpVb.no .mpVh b{color:#f0896a}'
++'.mpVp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;height:120px;padding-top:4px}.mpVp div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.mpVp i{display:block;width:56%;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(#c8aa6e,#785a28)}.mpVp b{font:700 15px Inter,sans-serif;color:#f0e6d2}.mpVp small{font-size:11.5px;color:#8d9aae}'
++'.mpVt{display:grid;gap:4px}.mpVr{display:grid;grid-template-columns:minmax(0,1.8fr) repeat(5,minmax(0,.7fr));gap:6px;align-items:center;font:500 13px Inter,sans-serif;color:#c9d1db;background:rgba(6,16,30,.6);border:1px solid #1d2c42;border-radius:10px;padding:5px 10px;text-align:right;cursor:pointer}.mpVr:hover{border-color:#785a28}.mpVr>span:first-child{display:flex;align-items:center;gap:8px;text-align:left;color:#f0e6d2;min-width:0;overflow:hidden;white-space:nowrap}.mpVr .ic{width:24px;height:24px;flex:none}.mpVr .no{color:#f0896a}'
++'.mpVr.hd{background:none;border:0;cursor:default;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7d8ba0;padding:0 10px}'
++'@media(max-width:640px){.mpVg{grid-template-columns:minmax(0,1fr)}.mpVc{padding:14px 12px}.mpVr{grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,.6fr));gap:4px;padding:5px 8px;font-size:12px}}'
 +'.mpNone{padding:28px 24px;text-align:center}.mpNone p{margin:8px auto 0;max-width:460px;color:#c9d1db;font-size:14.5px;line-height:1.55}.mpNone .mpGl{font-size:28px}'
 +'@media(max-width:900px){.mpGrid{grid-template-columns:minmax(0,1fr)}.mpMapC{max-width:600px;width:100%;box-sizing:border-box}}'
 +'@media(max-width:640px){.mpCtl{padding:12px;gap:12px}.mpF,.mpSeg{width:100%;box-sizing:border-box}.mpSeg{display:flex}.mpSeg button{flex:1 1 auto;padding:0 8px}.mpSel{width:100%}.mpMapC{padding:6px;border-radius:14px}.mpMap{border-radius:9px}.mpSide{padding:16px 14px}.mpN b{font-size:22px}.mp .mpTipo button{padding:0 11px}}';
@@ -212,19 +288,23 @@ function anMapa(P,N){mpCss();const S=MPS(),head='<div class="vzSec"><span class=
   const C=mpCalc();MPL=C;
   const seg=(k,opts,lab)=>'<div class="mpF" role="group" aria-label="'+esc(lab)+'"><span class="mpL">'+esc(lab)+'</span><div class="mpSeg">'+opts.map(([v,l])=>'<button type="button" data-mp="'+k+'" data-v="'+esc(v)+'" aria-pressed="'+(String(S[k])===String(v))+'">'+esc(l)+'</button>').join('')+'</div></div>';
   const ctl='<div class="tabs anTb mpTipo" role="group" aria-label="Tipo de mapa">'+MPT.map(([v,l])=>'<button type="button" data-mp="tipo" data-v="'+v+'" aria-pressed="'+(S.tipo===v)+'">'+l+'</button>').join('')+'</div>'
+   +(S.tipo==='V'?'<div class="mpVw">'+seg('vw',MPVW,'Mostrar no mapa')+'</div>':'')
    +'<div class="mpCard mpCtl">'+seg('jog',[['ALL','Todos']].concat(N.map(n=>[n,SN(n)])),'Jogador')+seg('per',[['7','7 dias'],['30','30 dias'],['ALL','Tudo']],'Período')+seg('fase',[['ALL','Tudo'],['0','0–10 min'],['10','10–20'],['20','20+']],'Fase do jogo')+seg('res',[['ALL','Todas'],['V','Vitórias'],['D','Derrotas']],'Resultado')
+   +'<label class="mpF"><span class="mpL">Campeão</span><select class="mpSel mpSelC" data-mps="camp"><option value="">Todos os campeões ('+C.CL.length+')</option>'+C.CL.map(c=>'<option value="'+esc(c.c)+'"'+(S.camp===c.c?' selected':'')+'>'+esc(c.c+' · '+c.n+(c.n===1?' jogo':' jogos')+' · '+Math.round(c.w/c.n*100)+'% vitórias')+'</option>').join('')+'</select></label>'
    +'<label class="mpF"><span class="mpL">Partida</span><select class="mpSel" data-mps="mid"><option value="">Todas do período ('+C.ML.length+')</option>'+C.ML.map(m=>'<option value="'+esc(m.M.id)+'"'+(S.mid===m.M.id?' selected':'')+'>'+esc(mpDM(m.M.data)+' '+(m.M.hora||'')+' · '+m.ch.join(' + ')+' · '+(m.w?'V':'D'))+'</option>').join('')+'</select></label>'
    +'<div class="mpF"><span class="mpL">Lado</span><button type="button" class="mpSw" role="switch" data-mp="norm" aria-checked="'+(!!S.norm)+'"><i aria-hidden="true"></i><span>Normalizar lado<small>sua base sempre embaixo à esquerda</small></span></button></div></div>';
   const T=S.tipo,tl=MPT.find(x=>x[0]===T)[1],who=S.jog==='ALL'?'todos os jogadores':SN(S.jog),
-    aria='Mapa de '+tl.toLowerCase()+' de '+who+', '+(S.mid?'uma partida':S.per==='ALL'?'todo o período':'últimos '+S.per+' dias')+': '+C.pts.length+' '+(C.pts.length===1?MPU[T][0]:MPU[T][1])+'.';
+    aria='Mapa de '+tl.toLowerCase()+' de '+who+', '+(S.mid?'uma partida':S.per==='ALL'?'todo o período':'últimos '+S.per+' dias')+': '+C.pts.length+' '+(C.pts.length===1?mpU(S)[0]:mpU(S)[1])+'.';
   const lg=T==='O'?'<span><i class="d" style="background:#0ac8b9"></i>Seu time</span><span><i class="d" style="background:#e0533d"></i>Inimigo</span><span>D dragão · B barão · Ar arauto · V vastilarvas · At Atakhan · T torre · I inibidor</span>'
+    :S.mid&&T==='V'?'<span><i class="d" style="background:#ffd23f;border-radius:2px;transform:rotate(45deg)"></i>Sentinela</span><span><i class="d" style="background:#ff5fa8;border-radius:2px;transform:rotate(45deg)"></i>Controle</span><span><i class="d" style="border:2px solid #e0533d"></i>Tirou sentinela</span><span>Passe o mouse para ver o minuto</span>'
     :S.mid&&T!=='P'?(T==='D'?'<span><i class="d" style="background:#e0533d"></i>Morte</span>':'<span><i class="d" style="background:#0ac8b9"></i>Abate</span>'+(T==='PA'?'<span><i class="d" style="background:#c8aa6e"></i>Assistência</span>':''))+'<span>Passe o mouse para ver o minuto</span>'
     :S.mid&&T==='P'?'<span><span class="mpRamp" style="background:linear-gradient(90deg,#0ac8b9,#c8aa6e,#e0533d)"></span>começo → fim da partida</span><span>Um ponto por minuto</span>'
-    :'<span>pouco <span class="mpRamp"></span> muito</span>';
-  const map='<div class="mpCard mpMapC"><div class="mpMap">'+mpRift(S.norm)+'<canvas id="mpCv" role="img" aria-label="'+esc(aria)+'"></canvas><svg class="mpMk" viewBox="0 0 1000 1000" aria-hidden="true">'+mpMarks(C)+'</svg></div><div class="mpLg">'+lg+'<span>'+(S.norm?'Sua base: canto inferior esquerdo':'Azul embaixo · vermelho em cima')+'</span></div></div>';
+    :mpLegend(C);
+  const vmsg=T==='V'&&!C.comW?'<div class="mpOv"><b>Sentinelas no mapa a caminho</b><span>As posições das sentinelas estão sendo buscadas na Riot, partida por partida. Os números ao lado já valem.</span></div>':'';
+  const map='<div class="mpCard mpMapC"><div class="mpMap">'+mpRift(S.norm)+'<canvas id="mpCv" role="img" aria-label="'+esc(aria)+'"></canvas><svg class="mpMk" viewBox="0 0 1000 1000" aria-hidden="true">'+mpMarks(C)+'</svg>'+vmsg+'</div><div class="mpLg">'+lg+'<span>'+(S.norm?'Sua base: canto inferior esquerdo':'Azul embaixo · vermelho em cima')+'</span></div></div>';
   mpSched();
-  return '<div class="vz mp">'+head+ctl+'<div class="mpGrid">'+map+'<aside class="mpCard mpSide" aria-live="polite">'+mpSide(C)+'</aside></div><p class="mpFoot">Dados oficiais da Riot (linha do tempo da partida). A Riot não informa onde cada sentinela foi colocada.</p></div>'}
+  return '<div class="vz mp">'+head+ctl+'<div class="mpGrid">'+map+'<aside class="mpCard mpSide" aria-live="polite">'+(T==='V'?mpVisSide(C):mpSide(C))+'</aside></div><p class="mpFoot">Dados oficiais da Riot (linha do tempo da partida). Nas sentinelas, a Riot não manda o ponto exato: o mapa usa onde o jogador estava naquele momento.</p></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ana [data-mp]');if(!b)return;const S=MPS(),k=b.dataset.mp;
   if(k==='norm')S.norm=S.norm?0:1;else{if(String(S[k])===b.dataset.v)return;S[k]=b.dataset.v;if(k==='jog'||k==='per'||k==='res')S.mid=''}
   renderAna();const f=document.querySelector('#ana [data-mp="'+k+'"]'+(k==='norm'?'':'[data-v="'+CSS.escape(b.dataset.v)+'"]'));if(f)f.focus({preventScroll:true})});
-document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('#ana select[data-mps]');if(!s)return;MPS()[s.dataset.mps]=s.value;renderAna();const f=document.querySelector('#ana select[data-mps]');if(f)f.focus({preventScroll:true})});
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('#ana select[data-mps]');if(!s)return;const S=MPS(),k=s.dataset.mps;S[k]=s.value;if(k==='camp')S.mid='';renderAna();const f=document.querySelector('#ana select[data-mps="'+k+'"]');if(f)f.focus({preventScroll:true})});
