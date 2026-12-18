@@ -38,6 +38,14 @@ function resumo(mid: string, M: any, T: any, mine: Record<string, string>) {
   const teamGold = (i: number, tid: number) => ps.filter((p) => p.teamId === tid).reduce((s, p) => s + (pf(i, p.participantId)?.totalGold || 0), 0);
   const tgd = fr.map((_, i) => Math.round((teamGold(i, 100) - teamGold(i, 200)) / 10) * 10);
   const ev = fr.flatMap((f) => f.events || []);
+  const posOf = (id: number, ms: number) => { const f = ms / 60000, i = Math.floor(f), a = pf(i, id)?.position, b = pf(i + 1, id)?.position, u = f - i;
+    if (a && b) return [Math.round(a.x + (b.x - a.x) * u), Math.round(a.y + (b.y - a.y) * u)]; const q = a || b; return q ? [q.x, q.y] : null; };
+  // replay: os 10 campeões, posição a cada minuto, e todos os abates da partida (índice = participantId − 1)
+  const all = ps.map((p) => ({ c: p.championName, t: p.teamId, r: POS[p.teamPosition] || "", pp: fr.map((f) => { const q = f.participantFrames?.[String(p.participantId)]?.position; return q ? [q.x, q.y] : null; }) }));
+  const kl = ev.filter((e) => e.type === "CHAMPION_KILL" && e.position).map((e) => [r1((e.timestamp || 0) / 60000), e.position.x, e.position.y, (e.killerId || 0) - 1, (e.victimId || 0) - 1, (e.assistingParticipantIds || []).length]);
+  const tm: Record<number, any> = {};
+  for (const t of (inf.teams || []) as any[]) { const o = t.objectives || {}; tm[t.teamId] = { k: o.champion?.kills ?? ps.filter((p) => p.teamId === t.teamId).reduce((s, p) => s + (p.kills || 0), 0),
+    us: [o.champion?.first ? 1 : 0, o.tower?.kills || 0, o.inhibitor?.kills || 0, o.dragon?.kills || 0, o.baron?.kills || 0, o.riftHerald?.kills || 0, o.horde?.kills || 0] }; }
   const obj: any[] = [];
   for (const e of ev) {
     const t = r1((e.timestamp || 0) / 60000);
@@ -59,7 +67,11 @@ function resumo(mid: string, M: any, T: any, mine: Record<string, string>) {
     const WT: Record<string, string> = { CONTROL_WARD: "C", YELLOW_TRINKET: "Y", SIGHT_WARD: "S", BLUE_TRINKET: "B", TEEMO_MUSHROOM: "M" };
     for (const e of ev) {
       const t = r1((e.timestamp || 0) / 60000), xy = e.position ? [e.position.x, e.position.y, t] : null;
-      if (e.type === "CHAMPION_KILL" && xy) { if (e.killerId === pid) K.push(xy); else if (e.victimId === pid) D.push(xy); else if ((e.assistingParticipantIds || []).includes(pid)) A.push(xy); }
+      if (e.type === "CHAMPION_KILL" && xy) { if (e.killerId === pid) K.push(xy); else if (e.victimId === pid) {
+          const nI = (e.killerId > 0 ? 1 : 0) + (e.assistingParticipantIds || []).length;
+          const nA = ps.filter((o) => o.teamId === p.teamId && o.participantId !== pid).filter((o) => { const q = posOf(o.participantId, e.timestamp || 0); return q && Math.hypot(q[0] - e.position.x, q[1] - e.position.y) < 2000; }).length;
+          D.push([...xy, nI, nA]); }
+        else if ((e.assistingParticipantIds || []).includes(pid)) A.push(xy); }
       else if (e.type === "WARD_PLACED" && e.creatorId === pid && e.wardType !== "UNDEFINED") { wp[t < 10 ? 0 : t < 20 ? 1 : 2]++; if (e.wardType === "CONTROL_WARD") cwp++; const q = posAt(e.timestamp || 0); if (q) W.push([q[0], q[1], t, WT[e.wardType] || "S"]); }
       else if (e.type === "WARD_KILL" && e.killerId === pid) { wk++; const q = posAt(e.timestamp || 0); if (q) X.push([q[0], q[1], t, WT[e.wardType] || "S"]); }
       else if (e.type === "ITEM_PURCHASED" && e.participantId === pid && it.length < 16) it.push([e.itemId, t]);
@@ -67,14 +79,18 @@ function resumo(mid: string, M: any, T: any, mine: Record<string, string>) {
     }
     const P = fr.slice(1).map((f) => { const q = f.participantFrames?.[String(pid)]?.position; return q ? [q.x, q.y] : null; }).filter(Boolean);
     const ch: Record<string, number> = {}; for (const c of CH) { const v = p.challenges?.[c]; if (typeof v === "number") ch[c] = Math.round(v * 1000) / 1000; }
+    const en = ps.filter((x) => x.teamId !== p.teamId), ORD = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
+    const inim = ORD.map((r) => en.find((x) => x.teamPosition === r)?.championName || "").filter(Boolean);
     m.push({ k, c: p.championName, rota: POS[p.teamPosition] || "", t: p.teamId, w: p.win ? 1 : 0, vsC: opp?.championName || "",
+      kk: p.kills || 0, dd: p.deaths || 0, aa: p.assists || 0, cs: (p.totalMinionsKilled || 0) + (p.neutralMinionsKilled || 0), dmg: p.totalDamageDealtToChampions || 0, gold: p.goldEarned || 0,
+      tk: tm[p.teamId]?.k ?? null, ek: tm[p.teamId === 100 ? 200 : 100]?.k ?? null, us: tm[p.teamId]?.us || null, en: tm[p.teamId === 100 ? 200 : 100]?.us || null, inim,
       gd10: diff(10, (o) => o.totalGold), gd15: diff(15, (o) => o.totalGold), xpd10: diff(10, (o) => o.xp), xpd15: diff(15, (o) => o.xp), csd10: diff(10, cs), csd15: diff(15, cs),
       cs10: pf(10, pid) ? cs(pf(10, pid)) : null, g10: pf(10, pid)?.totalGold ?? null,
       vs: p.visionScore || 0, wd: p.wardsPlaced || 0, wk: p.wardsKilled ?? wk, cw: p.detectorWardsPlaced ?? cwp, cwb: p.visionWardsBoughtInGame || 0, wp,
       dead: p.totalTimeSpentDead || 0, lv: p.champLevel || 0, fb: p.firstBloodKill ? 1 : p.firstBloodAssist ? 2 : 0,
       K, D, A, P, W, X, it, sk: sk.slice(0, 18), ch });
   }
-  return { id: mid, v: 2, q: inf.queueId, dur, data, hora, end, win: ps.find((p) => p.win)?.teamId || 0, obj, tgd, m };
+  return { id: mid, v: 2, q: inf.queueId, dur, data, hora, end, win: ps.find((p) => p.win)?.teamId || 0, obj, tgd, all, kl, m };
 }
 
 Deno.serve(async (req) => {
