@@ -16,7 +16,7 @@ class RiotErr extends Error { constructor(public st: number, m: string) { super(
 let RK = "", calls = 0;
 async function rg(path: string) {
   calls++;
-  const r = await fetch(RG + path, { headers: { "X-Riot-Token": RK } });
+  const r = await fetch((path.startsWith("http") ? "" : RG) + path, { headers: { "X-Riot-Token": RK } });
   if (r.status === 429) throw new RiotErr(429, "limite de requisições da Riot");
   if (r.status === 401 || r.status === 403) throw new RiotErr(r.status, "chave da Riot vencida ou inválida");
   if (!r.ok) throw new RiotErr(r.status, "riot " + r.status + " em " + path.split("?")[0]);
@@ -114,6 +114,13 @@ Deno.serve(async (req) => {
         let pu = cache[k]?.gn === gn && cache[k]?.tag === tag ? cache[k].puuid : "";
         if (!pu) { const a = await rg("/riot/account/v1/accounts/by-riot-id/" + encodeURIComponent(gn) + "/" + encodeURIComponent(tag)); pu = a.puuid; rows.push({ collection: "tl", id: "puuid_" + k, data: { puuid: pu, gn, tag } }); }
         mine[pu] = k;
+        // elo direto da Riot (o op.gg só atualiza o elo quando alguém aperta "Atualizar" no perfil)
+        try {
+          const TR: Record<string, string> = { IRON: "Ferro", BRONZE: "Bronze", SILVER: "Prata", GOLD: "Ouro", PLATINUM: "Platina", EMERALD: "Esmeralda", DIAMOND: "Diamante", MASTER: "Mestre", GRANDMASTER: "Grão-Mestre", CHALLENGER: "Desafiante" };
+          const le: any[] = await rg("https://br1.api.riotgames.com/lol/league/v4/entries/by-puuid/" + pu);
+          const q = (t: string) => { const e = le.find((x) => x.queueType === t); return e ? { tier: TR[e.tier] || e.tier, div: e.rank, lp: e.leaguePoints, w: e.wins, l: e.losses } : null; };
+          rows.push({ collection: "tl", id: "elo_" + k, data: { ts: t0, fonte: "riot", flex: q("RANKED_FLEX_SR"), solo: q("RANKED_SOLO_5x5") } });
+        } catch (e) { if (e instanceof RiotErr && (e.st === 401 || e.st === 403 || e.st === 429)) throw e; erros.push(k + " elo: " + String((e as Error).message).slice(0, 80)); }
         const ids: string[] = await rg("/lol/match/v5/matches/by-puuid/" + pu + "/ids?type=ranked&count=20");
         ids.forEach((id, i) => { if (!known.has(id)) fila[id] = Math.min(fila[id] ?? 99, i); });
       } catch (e) { if (e instanceof RiotErr && (e.st === 401 || e.st === 403 || e.st === 429)) throw e; erros.push(k + ": " + String((e as Error).message).slice(0, 120)); }
