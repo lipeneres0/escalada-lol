@@ -42,7 +42,7 @@ function mpCalc(){const S=MPS(),all=TLALL(),lim=S.per==='ALL'?'':ymd(new Date(gn
   const add=(x,e,X,Y,t,k,extra)=>{const fl=e.e.t===200,[nx,ny]=fl?mpFlip(X,Y):[X,Y];const p={x:nx,y:ny,X,Y,t,k,pes:e.pes,c:e.e.c,mid:e.M.id,z:mpZone(nx,ny)};if(extra)Object.assign(p,extra);x.push(p)};
   R.forEach(r=>{const e=r.e,T=S.tipo;
     if(T==='D'||T==='K'||T==='PA'){const src=T==='D'?[['d',e.D]]:T==='K'?[['k',e.K]]:[['k',e.K],['a',e.A]];
-      src.forEach(([k,L])=>(L||[]).forEach(q=>{if(q&&mpPh(S.fase,+q[2]||0))add(pts,r,+q[0],+q[1],+q[2]||0,k)}))}
+      src.forEach(([k,L])=>(L||[]).forEach(q=>{if(q&&mpPh(S.fase,+q[2]||0))add(pts,r,+q[0],+q[1],+q[2]||0,k,q.length>4?{nI:+q[3],nA:+q[4]}:null)}))}
     else if(T==='V'){const L=S.vw==='X'?e.X:e.W;(L||[]).forEach(q=>{if(q&&(S.vw!=='C'||q[3]==='C')&&mpPh(S.fase,+q[2]||0))add(pts,r,+q[0],+q[1],+q[2]||0,S.vw==='X'?'x':q[3]==='C'?'c':'w')})}
     else if(T==='P'){(e.P||[]).forEach((q,i)=>{if(q&&mpPh(S.fase,i+1))add(pts,r,+q[0],+q[1],i+1,'p')})}
     else if(!om.has(r.M.id)){om.add(r.M.id);(r.M.obj||[]).forEach(o=>{if(o&&MPO[o[0]]&&mpPh(S.fase,+o[4]||0))add(ob,r,+o[2],+o[3],+o[4]||0,o[0],{our:+o[1]===+e.t})})}});
@@ -171,6 +171,9 @@ function mpSide(C){const S=C.S,T=S.tipo,P=C.pts,n=P.length,u=MPU[T],tit=MPT.find
   h+='<div class="mpNums"><div class="mpN">'+(pj!=null?'<b>'+dec(pj,1)+'</b><small>'+u[1]+' por jogador por partida · '+n+' no total em '+C.games+' '+(C.games===1?'partida':'partidas')+'</small>':'<b>'+n+'</b><small>'+(n===1?u[0]:u[1])+' em '+C.games+' '+(C.games===1?'partida':'partidas')+'</small>')+'</div><div class="mpN"><b>'+pc(en)+'</b><small>no lado inimigo</small></div><div class="mpN"><b>'+pc(third[1])+'</b><small>'+third[0]+'</small></div></div>';
   const Z=mpZones(P),mz=Z[0].f;
   h+='<div class="mpZb"><span class="mpL">Zona mais quente</span>'+Z.slice(0,4).map((z,i)=>'<div class="mpZr'+(i?'':' hot')+'"><span>'+MPZ[z.z][0]+'</span><i><i style="width:'+(z.f/mz*100).toFixed(1)+'%"></i></i><b>'+pc(z.f)+'</b></div>').join('')+'</div>';
+  /* mortes com contexto (versão nova dos dados): sozinho e em desvantagem */
+  if(T==='D'){const Q=P.filter(p=>p.nI!=null);if(Q.length>=Math.max(5,n*.5)){const so=mpShare(Q,p=>p.nA===0),dv=mpShare(Q,p=>p.nI>=2&&p.nA===0),lt=mpShare(Q,p=>p.nA===0&&p.t>=20);
+    h+='<div class="mpZb"><span class="mpL">Mortes evitáveis</span><div class="mpZr hot"><span>Sozinho, sem aliado perto</span><i><i style="width:'+(so*100).toFixed(1)+'%"></i></i><b>'+pc(so)+'</b></div><div class="mpZr"><span>Sozinho contra 2+ inimigos</span><i><i style="width:'+(dv*100).toFixed(1)+'%"></i></i><b>'+pc(dv)+'</b></div><div class="mpZr"><span>Sozinho depois dos 20 min</span><i><i style="width:'+(lt*100).toFixed(1)+'%"></i></i><b>'+pc(lt)+'</b></div></div>'}}
   const vb={D:['morre','das vezes'],K:['faz','dos abates'],PA:['tem','das participações'],P:['passa','do tempo']}[T];
   const byP={};P.forEach(p=>(byP[p.pes]=byP[p.pes]||[]).push(p));const ppl=Object.entries(byP).filter(([,Q])=>Q.length>=5).sort((a,b)=>b[1].length-a[1].length);
   if(S.jog==='ALL'&&!S.mid&&ppl.length>1)h+='<div class="mpPl"><span class="mpL">Por jogador</span>'+ppl.map(([pe,Q])=>{const z=mpZones(Q)[0];return '<p><b>'+esc(SN(pe))+'</b> '+vb[0]+' <b class="g">'+pc(z.f)+'</b> '+vb[1]+' '+MPZ[z.z][1]+' <small>('+Q.length+')</small></p>'}).join('')+'</div>';
@@ -302,7 +305,7 @@ function anMapa(P,N){mpCss();const S=MPS(),head='<div class="vzSec"><span class=
     :S.mid&&T==='P'?'<span><span class="mpRamp" style="background:linear-gradient(90deg,#0ac8b9,#c8aa6e,#e0533d)"></span>começo → fim da partida</span><span>Um ponto por minuto</span>'
     :mpLegend(C);
   const vmsg=T==='V'&&!C.comW?'<div class="mpOv"><b>Sentinelas no mapa a caminho</b><span>As posições das sentinelas estão sendo buscadas na Riot, partida por partida. Os números ao lado já valem.</span></div>':'';
-  const map='<div class="mpCard mpMapC"><div class="mpMap">'+mpRift(S.norm)+'<canvas id="mpCv" role="img" aria-label="'+esc(aria)+'"></canvas><svg class="mpMk" viewBox="0 0 1000 1000" aria-hidden="true">'+mpMarks(C)+'</svg>'+vmsg+'</div><div class="mpLg">'+lg+'<span>'+(S.norm?'Sua base: canto inferior esquerdo':'Azul embaixo · vermelho em cima')+'</span></div></div>';
+  const map='<div class="mpCard mpMapC"><div class="mpMap">'+mpRift(S.norm)+'<canvas id="mpCv" role="img" aria-label="'+esc(aria)+'"></canvas><svg class="mpMk" viewBox="0 0 1000 1000" aria-hidden="true">'+mpMarks(C)+'</svg>'+vmsg+'</div><div class="mpLg">'+lg+'<span>'+(S.norm?'Sua base: canto inferior esquerdo':'Azul embaixo · vermelho em cima')+'</span></div>'+(S.mid&&typeof rpBlock==='function'?rpBlock(C):'')+'</div>';
   mpSched();
   return '<div class="vz mp">'+head+ctl+'<div class="mpGrid">'+map+'<aside class="mpCard mpSide" aria-live="polite">'+(T==='V'?mpVisSide(C):mpSide(C))+'</aside></div><p class="mpFoot">Dados oficiais da Riot (linha do tempo da partida). Nas sentinelas, a Riot não manda o ponto exato: o mapa usa onde o jogador estava naquele momento.</p></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ana [data-mp]');if(!b)return;const S=MPS(),k=b.dataset.mp;
