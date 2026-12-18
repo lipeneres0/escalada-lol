@@ -2039,8 +2039,11 @@ function render0(){const C=contas(),P=partidas();renderTabs(C);renderPlayers(C,P
  const setTab=(t,scroll)=>{if(!TABS.some(x=>x[0]===t))t='hoje';document.body.dataset.tab=t;$('tabbar').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));try{localStorage.setItem('escalada_tab',t)}catch(_){}if(location.hash!=='#'+t)try{history.replaceState(null,'','#'+t)}catch(_){location.hash=t}try{renderSplash(partidas())}catch(_){}if(scroll)window.scrollTo({top:0,behavior:'smooth'})};
  $('tabbar').innerHTML=TABS.map(([k,l])=>'<button type="button" data-t="'+k+'"><i class="ti ti-'+k+'" aria-hidden="true"></i><span>'+l+'</span></button>').join('');
  $('tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)setTab(b.dataset.t,true)});
- window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)&&h!==document.body.dataset.tab)setTab(h,true)});
- let t0=location.hash.slice(1);if(!TABS.some(x=>x[0]===t0)){try{t0=localStorage.getItem('escalada_tab')||'hoje'}catch(_){t0='hoje'}}setTab(t0,false);
+ const ANH={visao:'visao',mapa:'mapa',calor:'mapa',rota10:'rota10',rota:'rota10'};
+ const goAna=h=>{const t=ANH[h];if(!t)return false;setTab('desempenho',false);const sec=$('ana')&&$('ana').closest('section');if(sec&&sec.classList.contains('fold')){sec.classList.remove('fold');const sh=sec.querySelector('.sh');if(sh)sh.setAttribute('aria-expanded','true')}AN.t=t;try{renderAna()}catch(_){}try{history.replaceState(null,'','#'+h)}catch(_){}
+   [400,1500].forEach(ms=>setTimeout(()=>{const a=$('anT')||$('ana');if(a)window.scrollTo({top:a.getBoundingClientRect().top+window.scrollY-(window.innerWidth<820?90:130),behavior:'smooth'})},ms));return true};
+ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(ANH[h]){goAna(h);return}if(TABS.some(x=>x[0]===h)&&h!==document.body.dataset.tab)setTab(h,true)});
+ const h0=location.hash.slice(1);let t0=h0;if(!TABS.some(x=>x[0]===t0)){try{t0=localStorage.getItem('escalada_tab')||'hoje'}catch(_){t0='hoje'}}setTab(t0,false);if(ANH[h0])setTimeout(()=>goAna(h0),300);
  document.querySelector('header.hero').id='topo'}
 
 /* ---------- eventos ---------- */
