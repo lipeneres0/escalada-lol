@@ -7,12 +7,14 @@ function tlPartidas(){const T=(typeof LIVE!=='undefined'&&LIVE.tl)||null;if(!T)r
   Object.values(T).forEach(M=>{if(!M||M.v<2||!M.m||![420,440].includes(+M.q))return;const dur=+M.dur||0;if(dur<300)return;
     M.m.forEach(e=>{const c=C[e.k];if(!c||e.kk==null)return;const id=e.k+'_'+M.data.replace(/-/g,'')+M.hora.replace(':','');
       L.push({id,conta:c.nome,data:M.data,hora:M.hora,fila:+M.q===440?'F':'S',res:e.w?'V':'D',min:Math.floor(dur/60),seg:dur,campeao:e.c,rota:e.rota||'',k:e.kk,d:e.dd,a:e.aa,cs:e.cs,cw:e.cwb,wd:e.wd,op:null,vs:e.vsC||'',dupla:'',inimigos:e.inim||[],
-        tk:e.tk,ek:e.ek,dmg:e.dmg,gold:e.gold,rk:null,us:e.us,en:e.en,tl:[],fonte:'riot'})})});
+        tk:e.tk,ek:e.ek,dmg:e.dmg,gold:e.gold,rk:null,us:e.us,en:e.en,tl:[],fonte:'riot',_co:M.m.map(x=>(C[x.k]||{}).nome).filter(Boolean)})})});
   TLPC={fim,n:Object.keys(T).length,L};return L}
 /* junta ao mapa de partidas do site, sem duplicar o que o op.gg já tem (mesma conta, até 6 min de diferença) */
 function tlMerge(m){const L=tlPartidas();if(!L.length)return;const mi=p=>{const [y,mo,dd]=p.data.split('-').map(Number),[h,mm]=p.hora.split(':').map(Number);return Date.UTC(y,mo-1,dd,h,mm)/6e4};
   const by={};m.forEach(p=>{(by[p.conta]=by[p.conta]||[]).push(mi(p))});
-  L.forEach(p=>{const t=mi(p);if((by[p.conta]||[]).some(x=>Math.abs(x-t)<=6))return;m.set(p.id,p)})}
+  /* mesma partida com outra pessoa do grupo já vinda do op.gg: usa o horário dela, para virar um cartão só (com o mesmo Cérebro e feedback) */
+  const opg=[];m.forEach(q=>{if(q.fonte!=='riot')opg.push(q)});
+  L.forEach(p=>{const t=mi(p);if((by[p.conta]||[]).some(x=>Math.abs(x-t)<=6))return;const par=opg.find(q=>(p._co||[]).includes(q.conta)&&Math.abs(mi(q)-t)<=6);m.set(p.id,par?Object.assign({},p,{data:par.data,hora:par.hora}):p)})}
 
 /* ---------- CSS ---------- */
 function exCss(){if(document.getElementById('exCss'))return;const s=document.createElement('style');s.id='exCss';s.textContent=
